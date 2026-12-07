@@ -1,0 +1,422 @@
+import React, { useMemo, useState } from "react";
+import { Plus, Search } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useData } from "@/context/DataContext";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  BreakdownStatusBadge,
+  CriticalityBadge,
+  MachineStatusBadge,
+} from "@/components/shared/StatusBadge";
+import { formatDurationMinutes, formatRelativeTime } from "@/lib/utils";
+import type { MachineCriticality, MachineStatus } from "@/types";
+
+export function MachinesPage() {
+  const { user } = useAuth();
+  const { machines, breakdowns, addMachine, updateMachineStatus } = useData();
+
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  // Add machine form state
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [line, setLine] = useState("");
+  const [category, setCategory] = useState("");
+  const [manufacturer, setManufacturer] = useState("");
+  const [criticality, setCriticality] = useState<MachineCriticality>("medium");
+  const [saving, setSaving] = useState(false);
+
+  const isSupervisor = user?.role === "supervisor";
+
+  const filtered = useMemo(() => {
+    return machines.filter((m) => {
+      const matchesQuery =
+        !query.trim() ||
+        m.code.toLowerCase().includes(query.toLowerCase()) ||
+        m.name.toLowerCase().includes(query.toLowerCase()) ||
+        m.line.toLowerCase().includes(query.toLowerCase());
+      const matchesStatus = statusFilter === "all" || m.status === statusFilter;
+      return matchesQuery && matchesStatus;
+    });
+  }, [machines, query, statusFilter]);
+
+  const selectedMachine = useMemo(
+    () => machines.find((m) => m.id === selectedMachineId) ?? null,
+    [machines, selectedMachineId]
+  );
+
+  const machineHistory = useMemo(() => {
+    if (!selectedMachine) return [];
+    return breakdowns.filter((b) => b.machineId === selectedMachine.id);
+  }, [breakdowns, selectedMachine]);
+
+  const handleAddMachine = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code.trim() || !name.trim() || !line.trim()) return;
+    setFormError(null);
+    setSaving(true);
+    try {
+      await addMachine({
+        code,
+        name,
+        line,
+        category: category || "General Equipment",
+        manufacturer: manufacturer || "OEM",
+        criticality,
+      });
+      setCode("");
+      setName("");
+      setLine("");
+      setCategory("");
+      setManufacturer("");
+      setCriticality("medium");
+      setAddOpen(false);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Failed to register machine.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Toolbar */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-1 flex-wrap items-center gap-3">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#94A3B8]" />
+            <Input
+              placeholder="Search machine code, name, line..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="pl-9 bg-white"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-44 bg-white">
+              <SelectValue placeholder="Filter status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="running">Running</SelectItem>
+              <SelectItem value="down">Down</SelectItem>
+              <SelectItem value="maintenance">In Maintenance</SelectItem>
+              <SelectItem value="idle">Idle</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {isSupervisor && (
+          <Dialog open={addOpen} onOpenChange={setAddOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4" />
+                Add Machine
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Register Factory Machine</DialogTitle>
+                <DialogDescription>
+                  Add a new asset to the plant equipment registry.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddMachine} className="space-y-4">
+                {formError && (
+                  <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-xs text-[#B91C1C]">
+                    {formError}
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="m-code">Asset Code *</Label>
+                    <Input
+                      id="m-code"
+                      placeholder="e.g. CNC-07"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="m-crit">Criticality</Label>
+                    <Select
+                      value={criticality}
+                      onValueChange={(v) =>
+                        setCriticality(v as MachineCriticality)
+                      }
+                    >
+                      <SelectTrigger id="m-crit">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="high">High Criticality</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="low">Low</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="m-name">Machine Name *</Label>
+                  <Input
+                    id="m-name"
+                    placeholder="e.g. Mazak Quick Turn 250"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="m-line">Production Line / Area *</Label>
+                  <Input
+                    id="m-line"
+                    placeholder="e.g. Line 1 — Precision Machining"
+                    value={line}
+                    onChange={(e) => setLine(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="m-cat">Category</Label>
+                    <Input
+                      id="m-cat"
+                      placeholder="e.g. CNC Lathe"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="m-mfg">Manufacturer</Label>
+                    <Input
+                      id="m-mfg"
+                      placeholder="e.g. Mazak"
+                      value={manufacturer}
+                      onChange={(e) => setManufacturer(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setAddOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={saving}>
+                    {saving ? "Saving..." : "Register Machine"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+
+      {/* Equipment Data Table */}
+      <Card>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                  <th className="px-5 py-3.5">Code</th>
+                  <th className="px-5 py-3.5">Machine & Line</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Criticality</th>
+                  <th className="px-5 py-3.5 text-right">Uptime (30d)</th>
+                  <th className="px-5 py-3.5 text-right">Breakdowns (30d)</th>
+                  <th className="px-5 py-3.5 text-right">Downtime (30d)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={7}
+                      className="px-5 py-10 text-center text-sm text-[#64748B]"
+                    >
+                      No machines match your current filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filtered.map((m) => (
+                    <tr
+                      key={m.id}
+                      onClick={() => setSelectedMachineId(m.id)}
+                      className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+                    >
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#2563EB]">
+                        {m.code}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <p className="font-medium text-[#1E293B]">{m.name}</p>
+                        <p className="text-xs text-[#64748B]">{m.line}</p>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <MachineStatusBadge status={m.status} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <CriticalityBadge level={m.criticality} />
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#1E293B]">
+                        {m.uptimePercent.toFixed(1)}%
+                      </td>
+                      <td className="px-5 py-3.5 text-right tabular-nums text-[#475569]">
+                        {m.totalBreakdowns30d}
+                      </td>
+                      <td className="px-5 py-3.5 text-right tabular-nums text-[#475569]">
+                        {formatDurationMinutes(m.totalDowntimeMins30d)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Machine Detail & Breakdown History Sheet */}
+      <Sheet
+        open={Boolean(selectedMachine)}
+        onOpenChange={(open) => !open && setSelectedMachineId(null)}
+      >
+        <SheetContent className="overflow-y-auto">
+          {selectedMachine && (
+            <div className="flex flex-col">
+              <SheetHeader>
+                <div className="flex items-center gap-2 pr-6">
+                  <span className="font-mono text-xs font-bold text-[#2563EB]">
+                    {selectedMachine.code}
+                  </span>
+                  <MachineStatusBadge status={selectedMachine.status} />
+                </div>
+                <SheetTitle>{selectedMachine.name}</SheetTitle>
+                <SheetDescription>{selectedMachine.line}</SheetDescription>
+              </SheetHeader>
+
+              <div className="space-y-6 p-6">
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+                  <div>
+                    <p className="text-[#64748B]">Manufacturer</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                      {selectedMachine.manufacturer}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#64748B]">Category</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                      {selectedMachine.category}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#64748B]">Last Maintenance</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                      {selectedMachine.lastMaintenanceDate}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#64748B]">30d Uptime</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B] tabular-nums">
+                      {selectedMachine.uptimePercent.toFixed(1)}%
+                    </p>
+                  </div>
+                </div>
+
+                {isSupervisor && (
+                  <div className="space-y-2">
+                    <Label>Update Machine Status</Label>
+                    <Select
+                      value={selectedMachine.status}
+                      onValueChange={async (v) => {
+                        const nextStatus = v as MachineStatus;
+                        await updateMachineStatus(selectedMachine.id, nextStatus);
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="running">Running</SelectItem>
+                        <SelectItem value="down">Down</SelectItem>
+                        <SelectItem value="maintenance">In Maintenance</SelectItem>
+                        <SelectItem value="idle">Idle</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-[#1E293B]">
+                    Breakdown History ({machineHistory.length})
+                  </h4>
+                  {machineHistory.length === 0 ? (
+                    <p className="rounded-lg border border-dashed border-[#E2E8F0] p-4 text-center text-xs text-[#64748B]">
+                      No breakdowns recorded for this machine.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {machineHistory.map((b) => (
+                        <div
+                          key={b.id}
+                          className="rounded-lg border border-[#E2E8F0] p-3.5 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-semibold text-[#475569]">
+                              {b.ticketNumber}
+                            </span>
+                            <BreakdownStatusBadge status={b.status} />
+                          </div>
+                          <p className="text-sm font-medium text-[#1E293B]">
+                            {b.title}
+                          </p>
+                          <p className="text-xs text-[#64748B]">
+                            {b.faultCategory} · {formatRelativeTime(b.reportedAt)} ·{" "}
+                            {formatDurationMinutes(b.downtimeMinutes)} downtime
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}

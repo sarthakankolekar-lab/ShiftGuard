@@ -1,0 +1,498 @@
+import React, { useMemo, useState } from "react";
+import { Plus, Search, Wrench } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useData } from "@/context/DataContext";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { PriorityBadge, TaskStatusBadge } from "@/components/shared/StatusBadge";
+import { formatDurationMinutes, formatRelativeTime } from "@/lib/utils";
+import type {
+  MaintenancePriority,
+  MaintenanceTask,
+  MaintenanceTaskStatus,
+} from "@/types";
+
+export function MaintenancePage() {
+  const { user } = useAuth();
+  const {
+    tasks,
+    machines,
+    users,
+    createMaintenanceTask,
+    updateMaintenanceTaskStatus,
+    addMaintenanceNote,
+  } = useData();
+
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [onlyMine, setOnlyMine] = useState(user?.role === "technician");
+  const [selectedTask, setSelectedTask] = useState<MaintenanceTask | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+
+  // Create task form
+  const [machineId, setMachineId] = useState(machines[0]?.id ?? "");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<MaintenancePriority>("high");
+  const [assignedToUid, setAssignedToUid] = useState("");
+  const [dueDate, setDueDate] = useState(
+    new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+  );
+  const [estimatedMinutes, setEstimatedMinutes] = useState("60");
+
+  // Repair note & parts state
+  const [noteText, setNoteText] = useState("");
+  const [partsUsed, setPartsUsed] = useState("");
+
+  const isSupervisor = user?.role === "supervisor";
+  const technicians = users.filter(
+    (u) => u.role === "technician" && u.status === "active"
+  );
+
+  const filtered = useMemo(() => {
+    return tasks.filter((t) => {
+      if (onlyMine && user && t.assignedToUid !== user.uid) return false;
+      if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      if (
+        query.trim() &&
+        !t.taskCode.toLowerCase().includes(query.toLowerCase()) &&
+        !t.machineCode.toLowerCase().includes(query.toLowerCase()) &&
+        !t.title.toLowerCase().includes(query.toLowerCase())
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [tasks, onlyMine, user, statusFilter, query]);
+
+  const liveSelectedTask = useMemo(
+    () => tasks.find((t) => t.id === selectedTask?.id) ?? selectedTask,
+    [tasks, selectedTask]
+  );
+
+  const handleCreateTask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !machineId || !title.trim()) return;
+    const targetTechUid = assignedToUid || technicians[0]?.uid;
+    if (!targetTechUid) return;
+
+    await createMaintenanceTask({
+      machineId,
+      title,
+      description,
+      priority,
+      assignedToUid: targetTechUid,
+      dueDate,
+      estimatedMinutes: Number(estimatedMinutes) || 60,
+      createdByName: user.name,
+    });
+    setTitle("");
+    setDescription("");
+    setCreateOpen(false);
+  };
+
+  const handleAddNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !liveSelectedTask || !noteText.trim()) return;
+    await addMaintenanceNote(liveSelectedTask.id, user, noteText);
+    setNoteText("");
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-1 flex-wrap items-center gap-3">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#94A3B8]" />
+            <Input
+              placeholder="Search task code, machine, title..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="pl-9 bg-white"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-44 bg-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Tasks</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="in_progress">In Progress</SelectItem>
+              <SelectItem value="awaiting_parts">Awaiting Parts</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+            </SelectContent>
+          </Select>
+          {user?.role === "technician" && (
+            <Button
+              variant={onlyMine ? "default" : "outline"}
+              size="sm"
+              onClick={() => setOnlyMine((v) => !v)}
+            >
+              {onlyMine ? "Showing: My Tasks" : "Showing: All Plant Tasks"}
+            </Button>
+          )}
+        </div>
+
+        {isSupervisor && (
+          <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4" />
+                Assign Maintenance Task
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-lg">
+              <DialogHeader>
+                <DialogTitle>Assign Maintenance Task</DialogTitle>
+                <DialogDescription>
+                  Create a corrective or preventive work order for a technician.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleCreateTask} className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Machine *</Label>
+                    <Select value={machineId} onValueChange={setMachineId}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {machines.map((m) => (
+                          <SelectItem key={m.id} value={m.id}>
+                            {m.code} — {m.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Assign Technician *</Label>
+                    <Select
+                      value={assignedToUid || technicians[0]?.uid || ""}
+                      onValueChange={setAssignedToUid}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {technicians.map((t) => (
+                          <SelectItem key={t.uid} value={t.uid}>
+                            {t.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="t-title">Task Title *</Label>
+                  <Input
+                    id="t-title"
+                    placeholder="e.g. Inspect hydraulic manifold & replace seals"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="t-desc">Work Instructions</Label>
+                  <Textarea
+                    id="t-desc"
+                    placeholder="Specific checks, LOTO requirements, or spare part numbers..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Priority</Label>
+                    <Select
+                      value={priority}
+                      onValueChange={(v) => setPriority(v as MaintenancePriority)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="urgent">Urgent</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                        <SelectItem value="normal">Normal</SelectItem>
+                        <SelectItem value="low">Low</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="t-due">Due Date</Label>
+                    <Input
+                      id="t-due"
+                      type="date"
+                      value={dueDate}
+                      onChange={(e) => setDueDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="t-est">Est. Mins</Label>
+                    <Input
+                      id="t-est"
+                      type="number"
+                      min={10}
+                      value={estimatedMinutes}
+                      onChange={(e) => setEstimatedMinutes(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setCreateOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit">Assign Task</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+
+      {/* Tasks Table */}
+      <Card>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                  <th className="px-5 py-3.5">Task</th>
+                  <th className="px-5 py-3.5">Machine & Scope</th>
+                  <th className="px-5 py-3.5">Priority</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Assigned To</th>
+                  <th className="px-5 py-3.5 text-right">Due Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-5 py-10 text-center text-sm text-[#64748B]"
+                    >
+                      No maintenance tasks match your filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filtered.map((t) => (
+                    <tr
+                      key={t.id}
+                      onClick={() => {
+                        setSelectedTask(t);
+                        setPartsUsed(t.partsUsed ?? "");
+                      }}
+                      className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+                    >
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#475569]">
+                        {t.taskCode}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="text-xs font-semibold text-[#2563EB]">
+                          {t.machineCode}
+                        </span>
+                        <p className="mt-0.5 font-medium text-[#1E293B]">
+                          {t.title}
+                        </p>
+                        <p className="text-xs text-[#64748B]">
+                          Est. {formatDurationMinutes(t.estimatedMinutes)} ·{" "}
+                          {t.notes.length} note(s)
+                        </p>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <PriorityBadge priority={t.priority} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <TaskStatusBadge status={t.status} />
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-[#334155]">
+                        {t.assignedToName}
+                      </td>
+                      <td className="px-5 py-3.5 text-right text-xs text-[#64748B] tabular-nums">
+                        {t.dueDate}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Task Detail & Repair Notes Sheet */}
+      <Sheet
+        open={Boolean(liveSelectedTask)}
+        onOpenChange={(open) => !open && setSelectedTask(null)}
+      >
+        <SheetContent className="overflow-y-auto">
+          {liveSelectedTask && (
+            <div className="flex flex-col">
+              <SheetHeader>
+                <div className="flex items-center gap-2 pr-6">
+                  <span className="font-mono text-xs font-bold text-[#475569]">
+                    {liveSelectedTask.taskCode}
+                  </span>
+                  <PriorityBadge priority={liveSelectedTask.priority} />
+                  <TaskStatusBadge status={liveSelectedTask.status} />
+                </div>
+                <SheetTitle>{liveSelectedTask.title}</SheetTitle>
+                <SheetDescription>
+                  {liveSelectedTask.machineCode} — {liveSelectedTask.machineName}
+                </SheetDescription>
+              </SheetHeader>
+
+              <div className="space-y-5 p-6">
+                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm text-[#1E293B]">
+                  {liveSelectedTask.description || "No detailed instructions."}
+                </div>
+
+                <div className="space-y-3 border-b border-[#E2E8F0] pb-5">
+                  <div className="space-y-1.5">
+                    <Label>Repair Status</Label>
+                    <Select
+                      value={liveSelectedTask.status}
+                      onValueChange={async (v) => {
+                        await updateMaintenanceTaskStatus(
+                          liveSelectedTask.id,
+                          v as MaintenanceTaskStatus,
+                          partsUsed
+                        );
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="in_progress">In Progress</SelectItem>
+                        <SelectItem value="awaiting_parts">Awaiting Parts</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="parts-used">Parts / Consumables Used</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="parts-used"
+                        placeholder="e.g. SKF Bearing #6205, 2L Hydraulic Oil"
+                        value={partsUsed}
+                        onChange={(e) => setPartsUsed(e.target.value)}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          void updateMaintenanceTaskStatus(
+                            liveSelectedTask.id,
+                            liveSelectedTask.status,
+                            partsUsed
+                          )
+                        }
+                      >
+                        Save
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Repair Notes Log */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Wrench className="h-4 w-4 text-[#2563EB]" />
+                    <h4 className="text-sm font-semibold text-[#1E293B]">
+                      Repair Notes ({liveSelectedTask.notes.length})
+                    </h4>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {liveSelectedTask.notes.length === 0 ? (
+                      <p className="text-xs text-[#64748B]">
+                        No technician notes added yet.
+                      </p>
+                    ) : (
+                      liveSelectedTask.notes.map((n) => (
+                        <div
+                          key={n.id}
+                          className="rounded-lg border border-[#E2E8F0] p-3 space-y-1"
+                        >
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-semibold text-[#1E293B]">
+                              {n.authorName}
+                            </span>
+                            <span className="text-[#94A3B8]">
+                              {formatRelativeTime(n.createdAt)}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#334155]">{n.text}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <form onSubmit={handleAddNote} className="space-y-2 pt-2">
+                    <Textarea
+                      placeholder="Add inspection finding or repair update..."
+                      value={noteText}
+                      onChange={(e) => setNoteText(e.target.value)}
+                      className="min-h-[72px]"
+                    />
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={!noteText.trim()}
+                    >
+                      Add Repair Note
+                    </Button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
