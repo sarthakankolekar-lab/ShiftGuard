@@ -2,64 +2,25 @@
 
 @layer base {
   :root {
-    /* Primitive Tokens */
-    --sg-slate-50: #f8fafc;
-    --sg-slate-100: #f1f5f9;
-    --sg-slate-200: #e2e8f0;
-    --sg-slate-300: #cbd5e1;
-    --sg-slate-400: #94a3b8;
-    --sg-slate-500: #64748b;
-    --sg-slate-600: #475569;
-    --sg-slate-700: #334155;
-    --sg-slate-800: #1e293b;
-    --sg-slate-900: #0f172a;
+    --color-canvas: #09090b;
+    --color-sidebar: #0a0a0c;
+    --color-header: #0d0d10;
+    --color-surface: #111111;
+    --color-surface-secondary: #18181b;
+    --color-surface-elevated: #202024;
+    --color-border: rgba(255, 255, 255, 0.09);
+    --color-border-strong: rgba(255, 255, 255, 0.16);
 
-    --sg-blue-50: #eff6ff;
-    --sg-blue-100: #dbeafe;
-    --sg-blue-600: #2563eb;
-    --sg-blue-700: #1d4ed8;
+    --color-primary: #a855f7;
+    --color-primary-hover: #9333ea;
 
-    --sg-amber-50: #fffbeb;
-    --sg-amber-200: #fde68a;
-    --sg-amber-600: #d97706;
-    --sg-amber-700: #b45309;
+    --color-text-main: #fafafa;
+    --color-text-secondary: #a1a1aa;
+    --color-text-muted: #71717a;
 
-    --sg-red-50: #fef2f2;
-    --sg-red-200: #fecaca;
-    --sg-red-600: #dc2626;
-    --sg-red-700: #b91c1c;
-
-    --sg-green-50: #f0fdf4;
-    --sg-green-200: #bbf7d0;
-    --sg-green-600: #16a34a;
-    --sg-green-700: #15803d;
-
-    /* Semantic Tokens */
-    --color-canvas: #f1f3f6;
-    --color-surface: #ffffff;
-    --color-surface-subtle: #f8fafc;
-    --color-border: #e2e8f0;
-    --color-border-strong: #cbd5e1;
-
-    --color-primary: #2563eb;
-    --color-primary-hover: #1d4ed8;
-    --color-primary-soft: #eff6ff;
-
-    --color-text-main: #1e293b;
-    --color-text-secondary: #64748b;
-    --color-text-muted: #94a3b8;
-
-    --color-warning: #d97706;
-    --color-warning-soft: #fffbeb;
-    --color-critical: #dc2626;
-    --color-critical-soft: #fef2f2;
-    --color-success: #16a34a;
-    --color-success-soft: #f0fdf4;
-
-    /* Component Tokens */
-    --card-radius: 0.75rem;
-    --card-border: 1px solid var(--color-border);
-    --card-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+    --color-success: #22c55e;
+    --color-warning: #f59e0b;
+    --color-critical: #ef4444;
   }
 
   * {
@@ -72,6 +33,7 @@
       sans-serif;
     background-color: var(--color-canvas);
     color: var(--color-text-main);
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -84,25 +46,39 @@
   }
 }
 
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+html.has-custom-cursor input[type="text"],
+html.has-custom-cursor input[type="email"],
+html.has-custom-cursor input[type="password"],
+html.has-custom-cursor input[type="number"],
+html.has-custom-cursor input[type="date"],
+html.has-custom-cursor textarea {
+  cursor: text !important;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle custom scrollbar for enterprise tables and sidebars */
+/* Dark industrial scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #09090b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #27272a;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #3f3f46;
 }

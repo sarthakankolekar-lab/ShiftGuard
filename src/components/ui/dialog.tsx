@@ -15,7 +15,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[#0F172A]/40 backdrop-blur-[1px] transition-opacity",
+      "fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] transition-opacity",
       className
     )}
     {...props}
@@ -32,7 +32,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-lg duration-150",
+        "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-white/[0.12] bg-[#111111] p-6 text-[#FAFAFA] shadow-2xl duration-150",
         className
       )}
       {...props}
@@ -40,7 +40,7 @@ const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Close dialog"
-        className="absolute right-4 top-4 rounded-md p-1 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+        className="absolute right-4 top-4 rounded-md p-1 text-[#A1A1AA] transition-colors hover:bg-[#202024] hover:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#A855F7]"
       >
         <X className="h-4 w-4" />
       </DialogPrimitive.Close>
@@ -81,7 +81,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "text-lg font-semibold leading-none tracking-tight text-[#1E293B]",
+      "text-lg font-semibold leading-none tracking-tight text-[#FAFAFA]",
       className
     )}
     {...props}
@@ -95,7 +95,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-[#64748B]", className)}
+    className={cn("text-sm text-[#A1A1AA]", className)}
     {...props}
   />
 ));

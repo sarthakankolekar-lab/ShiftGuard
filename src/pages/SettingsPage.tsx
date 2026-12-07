@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import { CheckCircle2, Database, RotateCcw } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { AlertCircle, CheckCircle2, Server } from "lucide-react";
 import { useData } from "@/context/DataContext";
+import { API_BASE_URL } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,28 +9,52 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 
 export function SettingsPage() {
-  const { settings, updateSettings, isDemoMode, resetDemoData } = useData();
+  const { settings, updateSettings, isApiConfigured } = useData();
   const [form, setForm] = useState(settings);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setForm(settings);
+  }, [settings]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateSettings(form);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+    setError(null);
+    setSaved(false);
+    setSaving(true);
+    try {
+      await updateSettings(form);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to save settings."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <div className="max-w-3xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Factory Workspace Profile</CardTitle>
+          <CardTitle>Factory Details</CardTitle>
           <CardDescription>
-            Single-factory workspace configuration and shift schedules
+            Basic info and shift timings for your factory
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-4">
+            {error && (
+              <div className="flex items-start gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="s-name">Factory Name</Label>
@@ -73,9 +98,9 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="border-t border-[#E2E8F0] pt-4">
-              <h4 className="mb-3 text-sm font-semibold text-[#1E293B]">
-                Repeated Fault & Downtime Thresholds
+            <div className="border-t border-white/[0.09] pt-4">
+              <h4 className="mb-3 text-sm font-semibold text-[#FAFAFA]">
+                Repeated Problem Alerts
               </h4>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5">
@@ -131,61 +156,52 @@ export function SettingsPage() {
 
             <div className="flex items-center justify-between pt-2">
               {saved ? (
-                <span className="flex items-center gap-1.5 text-xs font-medium text-[#16A34A]">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-[#4ADE80]">
                   <CheckCircle2 className="h-4 w-4" />
                   Settings saved
                 </span>
               ) : (
                 <span />
               )}
-              <Button type="submit">Save Configuration</Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? "Saving..." : "Save Configuration"}
+              </Button>
             </div>
           </form>
         </CardContent>
       </Card>
 
-      {/* Firebase Backend Readiness Card */}
+      {/* Server 1 FastAPI Backend Status */}
       <Card>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-2.5">
-            <Database className="h-5 w-5 text-[#2563EB]" />
+            <Server className="h-5 w-5 text-[#A855F7]" />
             <div>
-              <CardTitle>Backend & Firebase Connection</CardTitle>
+              <CardTitle>Backend API Connection (Server 1)</CardTitle>
               <CardDescription>
-                Firestore, Firebase Auth, Storage, and Security Rules status
+                Inspection Analysis API hosted on Render (communicates privately with Server 2)
               </CardDescription>
             </div>
           </div>
-          <Badge variant={isDemoMode ? "warning" : "success"}>
-            {isDemoMode ? "Local Demo Mode" : "Connected to Firebase"}
+          <Badge variant={isApiConfigured ? "success" : "warning"}>
+            {isApiConfigured ? "Configured" : "Pending Configuration"}
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-4 text-sm text-[#475569]">
-          {isDemoMode ? (
-            <>
-              <p>
-                Firebase environment variables (<code className="rounded bg-[#F1F5F9] px-1.5 py-0.5 text-xs">VITE_FIREBASE_*</code>) are not configured yet. Changes are persisted locally in your browser so you can test all workflows.
-              </p>
-              <p className="text-xs text-[#64748B]">
-                To connect a live Firebase project, copy <code className="rounded bg-[#F1F5F9] px-1 py-0.5">.env.example</code> to <code className="rounded bg-[#F1F5F9] px-1 py-0.5">.env.local</code>, add your web app keys, and deploy <code className="rounded bg-[#F1F5F9] px-1 py-0.5">firestore.rules</code> and <code className="rounded bg-[#F1F5F9] px-1 py-0.5">storage.rules</code>.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  resetDemoData();
-                  setSaved(true);
-                  setTimeout(() => setSaved(false), 2000);
-                }}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reset Demo Dataset
-              </Button>
-            </>
+        <CardContent className="space-y-2 text-xs text-[#A1A1AA]">
+          {isApiConfigured ? (
+            <p>
+              Connected endpoint:{" "}
+              <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">
+                {API_BASE_URL}
+              </code>
+            </p>
           ) : (
-            <p className="text-xs text-[#15803D]">
-              Live Firebase Authentication and Cloud Firestore listeners are active.
+            <p>
+              Set{" "}
+              <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">
+                VITE_API_BASE_URL
+              </code>{" "}
+              in <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">.env.local</code> to connect to Server 1.
             </p>
           )}
         </CardContent>

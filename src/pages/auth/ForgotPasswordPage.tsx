@@ -31,16 +31,16 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#F1F3F6] px-4 py-10">
+    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-4 py-10 text-[#FAFAFA]">
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-xs">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A855F7] text-white shadow-xs">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#1E293B]">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#FAFAFA]">
             Reset Password
           </h1>
-          <p className="mt-1 text-sm text-[#64748B]">
+          <p className="mt-1 text-sm text-[#A1A1AA]">
             Recover access to your ShiftGuard account
           </p>
         </div>
@@ -55,7 +55,7 @@ export function ForgotPasswordPage() {
           <CardContent className="space-y-4">
             {sent ? (
               <div className="space-y-4">
-                <div className="flex items-start gap-2.5 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-3.5 text-xs text-[#15803D]">
+                <div className="flex items-start gap-2.5 rounded-lg border border-[#22C55E]/30 bg-[#22C55E]/10 p-3.5 text-xs text-[#4ADE80]">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <div>
                     <p className="font-semibold">Reset instructions sent</p>
@@ -71,7 +71,7 @@ export function ForgotPasswordPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {error && (
-                  <div className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]">
+                  <div className="flex items-start gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>{error}</span>
                   </div>
@@ -80,7 +80,7 @@ export function ForgotPasswordPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="reset-email">Work Email</Label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#94A3B8]" />
+                    <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717A]" />
                     <Input
                       id="reset-email"
                       type="email"
@@ -102,7 +102,7 @@ export function ForgotPasswordPage() {
             <div className="pt-1 text-center">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#1E293B]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to sign in

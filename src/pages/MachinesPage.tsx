@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Pencil, Plus, Search } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AnimatedContent } from "@/components/ui/animated-content";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -39,13 +40,19 @@ import type { MachineCriticality, MachineStatus } from "@/types";
 
 export function MachinesPage() {
   const { user } = useAuth();
-  const { machines, breakdowns, addMachine, updateMachineStatus } = useData();
+  const { machines, breakdowns, addMachine, updateMachine, updateMachineStatus } = useData();
 
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editLine, setEditLine] = useState("");
+  const [editCategory, setEditCategory] = useState("");
+  const [editManufacturer, setEditManufacturer] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
 
   // Add machine form state
   const [code, setCode] = useState("");
@@ -56,7 +63,8 @@ export function MachinesPage() {
   const [criticality, setCriticality] = useState<MachineCriticality>("medium");
   const [saving, setSaving] = useState(false);
 
-  const isSupervisor = user?.role === "supervisor";
+  const isSupervisor =
+    user?.role === "supervisor" || user?.role === "main_employee";
 
   const filtered = useMemo(() => {
     return machines.filter((m) => {
@@ -74,6 +82,33 @@ export function MachinesPage() {
     () => machines.find((m) => m.id === selectedMachineId) ?? null,
     [machines, selectedMachineId]
   );
+
+  useEffect(() => {
+    if (selectedMachine) {
+      setEditName(selectedMachine.name);
+      setEditLine(selectedMachine.line);
+      setEditCategory(selectedMachine.category);
+      setEditManufacturer(selectedMachine.manufacturer);
+      setEditing(false);
+    }
+  }, [selectedMachine]);
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedMachine) return;
+    setEditSaving(true);
+    try {
+      await updateMachine(selectedMachine.id, {
+        name: editName.trim(),
+        line: editLine.trim(),
+        category: editCategory.trim(),
+        manufacturer: editManufacturer.trim(),
+      });
+      setEditing(false);
+    } finally {
+      setEditSaving(false);
+    }
+  };
 
   const machineHistory = useMemo(() => {
     if (!selectedMachine) return [];
@@ -114,24 +149,24 @@ export function MachinesPage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717A]" />
             <Input
               placeholder="Search machine code, name, line..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-9 bg-white"
+              className="pl-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-44 bg-white">
+            <SelectTrigger className="w-44">
               <SelectValue placeholder="Filter status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="running">Running</SelectItem>
-              <SelectItem value="down">Down</SelectItem>
-              <SelectItem value="maintenance">In Maintenance</SelectItem>
-              <SelectItem value="idle">Idle</SelectItem>
+              <SelectItem value="all">All Machines</SelectItem>
+              <SelectItem value="running">Working</SelectItem>
+              <SelectItem value="down">Stopped</SelectItem>
+              <SelectItem value="maintenance">Being Repaired</SelectItem>
+              <SelectItem value="idle">Not in Use</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -146,14 +181,14 @@ export function MachinesPage() {
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Register Factory Machine</DialogTitle>
+                <DialogTitle>Add New Machine</DialogTitle>
                 <DialogDescription>
-                  Add a new asset to the plant equipment registry.
+                  Add a machine to your factory floor list.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleAddMachine} className="space-y-4">
                 {formError && (
-                  <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-xs text-[#B91C1C]">
+                  <div className="rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-2.5 text-xs text-[#F87171]">
                     {formError}
                   </div>
                 )}
@@ -246,27 +281,28 @@ export function MachinesPage() {
       </div>
 
       {/* Equipment Data Table */}
+      <AnimatedContent trigger="mount" distance={20} duration={0.55}>
       <Card>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                   <th className="px-5 py-3.5">Code</th>
                   <th className="px-5 py-3.5">Machine & Line</th>
                   <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Criticality</th>
-                  <th className="px-5 py-3.5 text-right">Uptime (30d)</th>
+                  <th className="px-5 py-3.5">Effect on Production</th>
+                  <th className="px-5 py-3.5 text-right">Working Time (30d)</th>
                   <th className="px-5 py-3.5 text-right">Breakdowns (30d)</th>
                   <th className="px-5 py-3.5 text-right">Downtime (30d)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-white/[0.07]">
                 {filtered.length === 0 ? (
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-5 py-10 text-center text-sm text-[#64748B]"
+                      className="px-5 py-10 text-center text-sm text-[#71717A]"
                     >
                       No machines match your current filter.
                     </td>
@@ -276,14 +312,14 @@ export function MachinesPage() {
                     <tr
                       key={m.id}
                       onClick={() => setSelectedMachineId(m.id)}
-                      className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+                      className="cursor-pointer transition-colors hover:bg-[#18181B]"
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#2563EB]">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#A855F7]">
                         {m.code}
                       </td>
                       <td className="px-5 py-3.5">
-                        <p className="font-medium text-[#1E293B]">{m.name}</p>
-                        <p className="text-xs text-[#64748B]">{m.line}</p>
+                        <p className="font-medium text-[#FAFAFA]">{m.name}</p>
+                        <p className="text-xs text-[#A1A1AA]">{m.line}</p>
                       </td>
                       <td className="px-5 py-3.5">
                         <MachineStatusBadge status={m.status} />
@@ -291,13 +327,13 @@ export function MachinesPage() {
                       <td className="px-5 py-3.5">
                         <CriticalityBadge level={m.criticality} />
                       </td>
-                      <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#1E293B]">
+                      <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#FAFAFA]">
                         {m.uptimePercent.toFixed(1)}%
                       </td>
-                      <td className="px-5 py-3.5 text-right tabular-nums text-[#475569]">
+                      <td className="px-5 py-3.5 text-right tabular-nums text-[#A1A1AA]">
                         {m.totalBreakdowns30d}
                       </td>
-                      <td className="px-5 py-3.5 text-right tabular-nums text-[#475569]">
+                      <td className="px-5 py-3.5 text-right tabular-nums text-[#A1A1AA]">
                         {formatDurationMinutes(m.totalDowntimeMins30d)}
                       </td>
                     </tr>
@@ -308,6 +344,7 @@ export function MachinesPage() {
           </div>
         </CardContent>
       </Card>
+      </AnimatedContent>
 
       {/* Machine Detail & Breakdown History Sheet */}
       <Sheet
@@ -319,7 +356,7 @@ export function MachinesPage() {
             <div className="flex flex-col">
               <SheetHeader>
                 <div className="flex items-center gap-2 pr-6">
-                  <span className="font-mono text-xs font-bold text-[#2563EB]">
+                  <span className="font-mono text-xs font-bold text-[#A855F7]">
                     {selectedMachine.code}
                   </span>
                   <MachineStatusBadge status={selectedMachine.status} />
@@ -329,62 +366,131 @@ export function MachinesPage() {
               </SheetHeader>
 
               <div className="space-y-6 p-6">
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/[0.09] bg-[#18181B] p-4 text-xs">
                   <div>
-                    <p className="text-[#64748B]">Manufacturer</p>
-                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                    <p className="text-[#71717A]">Manufacturer</p>
+                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
                       {selectedMachine.manufacturer}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#64748B]">Category</p>
-                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                    <p className="text-[#71717A]">Category</p>
+                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
                       {selectedMachine.category}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#64748B]">Last Maintenance</p>
-                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                    <p className="text-[#71717A]">Last Maintenance</p>
+                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
                       {selectedMachine.lastMaintenanceDate}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#64748B]">30d Uptime</p>
-                    <p className="mt-0.5 font-medium text-[#1E293B] tabular-nums">
+                    <p className="text-[#71717A]">30d Uptime</p>
+                    <p className="mt-0.5 font-medium text-[#FAFAFA] tabular-nums">
                       {selectedMachine.uptimePercent.toFixed(1)}%
                     </p>
                   </div>
                 </div>
 
                 {isSupervisor && (
-                  <div className="space-y-2">
-                    <Label>Update Machine Status</Label>
-                    <Select
-                      value={selectedMachine.status}
-                      onValueChange={async (v) => {
-                        const nextStatus = v as MachineStatus;
-                        await updateMachineStatus(selectedMachine.id, nextStatus);
-                      }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="running">Running</SelectItem>
-                        <SelectItem value="down">Down</SelectItem>
-                        <SelectItem value="maintenance">In Maintenance</SelectItem>
-                        <SelectItem value="idle">Idle</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <Label>Machine Controls</Label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setEditing((v) => !v)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        {editing ? "Cancel Edit" : "Edit Machine"}
+                      </Button>
+                    </div>
+
+                    {editing && (
+                      <form
+                        onSubmit={handleSaveEdit}
+                        className="space-y-3 rounded-xl border border-white/[0.09] bg-[#18181B] p-4"
+                      >
+                        <div className="space-y-1">
+                          <Label htmlFor="edit-name">Machine Name</Label>
+                          <Input
+                            id="edit-name"
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label htmlFor="edit-line">Production Line</Label>
+                          <Input
+                            id="edit-line"
+                            value={editLine}
+                            onChange={(e) => setEditLine(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <div className="space-y-1">
+                            <Label htmlFor="edit-cat">Category</Label>
+                            <Input
+                              id="edit-cat"
+                              value={editCategory}
+                              onChange={(e) => setEditCategory(e.target.value)}
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label htmlFor="edit-mfg">Manufacturer</Label>
+                            <Input
+                              id="edit-mfg"
+                              value={editManufacturer}
+                              onChange={(e) =>
+                                setEditManufacturer(e.target.value)
+                              }
+                            />
+                          </div>
+                        </div>
+                        <Button type="submit" size="sm" disabled={editSaving}>
+                          {editSaving ? "Saving..." : "Save Changes"}
+                        </Button>
+                      </form>
+                    )}
+
+                    <div className="space-y-2">
+                      <Label>Update Machine Status</Label>
+                      <Select
+                        value={selectedMachine.status}
+                        onValueChange={async (v) => {
+                          const nextStatus = v as MachineStatus;
+                          await updateMachineStatus(
+                            selectedMachine.id,
+                            nextStatus
+                          );
+                        }}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="running">Running</SelectItem>
+                          <SelectItem value="down">Down</SelectItem>
+                          <SelectItem value="maintenance">
+                            In Maintenance
+                          </SelectItem>
+                          <SelectItem value="idle">Idle</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 )}
 
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-[#1E293B]">
+                  <h4 className="text-sm font-semibold text-[#FAFAFA]">
                     Breakdown History ({machineHistory.length})
                   </h4>
                   {machineHistory.length === 0 ? (
-                    <p className="rounded-lg border border-dashed border-[#E2E8F0] p-4 text-center text-xs text-[#64748B]">
+                    <p className="rounded-lg border border-dashed border-white/[0.12] p-4 text-center text-xs text-[#71717A]">
                       No breakdowns recorded for this machine.
                     </p>
                   ) : (
@@ -392,18 +498,18 @@ export function MachinesPage() {
                       {machineHistory.map((b) => (
                         <div
                           key={b.id}
-                          className="rounded-lg border border-[#E2E8F0] p-3.5 space-y-1.5"
+                          className="rounded-lg border border-white/[0.09] bg-[#18181B] p-3.5 space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-xs font-semibold text-[#475569]">
+                            <span className="font-mono text-xs font-semibold text-[#A1A1AA]">
                               {b.ticketNumber}
                             </span>
                             <BreakdownStatusBadge status={b.status} />
                           </div>
-                          <p className="text-sm font-medium text-[#1E293B]">
+                          <p className="text-sm font-medium text-[#FAFAFA]">
                             {b.title}
                           </p>
-                          <p className="text-xs text-[#64748B]">
+                          <p className="text-xs text-[#A1A1AA]">
                             {b.faultCategory} · {formatRelativeTime(b.reportedAt)} ·{" "}
                             {formatDurationMinutes(b.downtimeMinutes)} downtime
                           </p>

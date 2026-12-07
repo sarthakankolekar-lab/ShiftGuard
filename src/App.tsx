@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { DataProvider } from "@/context/DataContext";
 import { AppShell } from "@/components/layout/AppShell";
+import { CustomCursor } from "@/components/ui/custom-cursor";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { AcceptInvitePage } from "@/pages/auth/AcceptInvitePage";
 import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
@@ -10,6 +11,8 @@ import { OverviewPage } from "@/pages/OverviewPage";
 import { MachinesPage } from "@/pages/MachinesPage";
 import { BreakdownsPage } from "@/pages/BreakdownsPage";
 import { MaintenancePage } from "@/pages/MaintenancePage";
+import { DailyInspectionsPage } from "@/pages/DailyInspectionsPage";
+import { PredictiveIntelligencePage } from "@/pages/PredictiveIntelligencePage";
 import { ShiftHandoverPage } from "@/pages/ShiftHandoverPage";
 import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { TeamPage } from "@/pages/TeamPage";
@@ -27,7 +30,7 @@ function RequireAuth({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F1F3F6] text-sm text-[#64748B]">
+      <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-sm text-[#A1A1AA]">
         Loading ShiftGuard workspace...
       </div>
     );
@@ -54,8 +57,9 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
 export function App() {
   return (
     <BrowserRouter>
-      <DataProvider>
-        <AuthProvider>
+      <CustomCursor />
+      <AuthProvider>
+        <DataProvider>
           <Routes>
             <Route
               path="/login"
@@ -96,8 +100,21 @@ export function App() {
               <Route
                 path="maintenance"
                 element={
-                  <RequireAuth allowedRoles={["supervisor", "technician"]}>
+                  <RequireAuth
+                    allowedRoles={["main_employee", "supervisor", "technician"]}
+                  >
                     <MaintenancePage />
+                  </RequireAuth>
+                }
+              />
+              <Route path="inspections" element={<DailyInspectionsPage />} />
+              <Route
+                path="predictive"
+                element={
+                  <RequireAuth
+                    allowedRoles={["main_employee", "supervisor", "technician"]}
+                  >
+                    <PredictiveIntelligencePage />
                   </RequireAuth>
                 }
               />
@@ -105,7 +122,7 @@ export function App() {
               <Route
                 path="analytics"
                 element={
-                  <RequireAuth allowedRoles={["supervisor"]}>
+                  <RequireAuth allowedRoles={["main_employee", "supervisor"]}>
                     <AnalyticsPage />
                   </RequireAuth>
                 }
@@ -113,7 +130,7 @@ export function App() {
               <Route
                 path="team"
                 element={
-                  <RequireAuth allowedRoles={["supervisor"]}>
+                  <RequireAuth allowedRoles={["main_employee", "supervisor"]}>
                     <TeamPage />
                   </RequireAuth>
                 }
@@ -121,7 +138,7 @@ export function App() {
               <Route
                 path="settings"
                 element={
-                  <RequireAuth allowedRoles={["supervisor"]}>
+                  <RequireAuth allowedRoles={["main_employee", "supervisor"]}>
                     <SettingsPage />
                   </RequireAuth>
                 }
@@ -130,8 +147,8 @@ export function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </AuthProvider>
-      </DataProvider>
+        </DataProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

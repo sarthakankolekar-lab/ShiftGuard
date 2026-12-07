@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AnimatedContent } from "@/components/ui/animated-content";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,7 +53,12 @@ export function BreakdownsPage() {
     useData();
 
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>(
+    searchParams.get("status") ?? "all"
+  );
+  const [repeatOnly, setRepeatOnly] = useState<boolean>(
+    searchParams.get("repeat") === "1"
+  );
   const [reportOpen, setReportOpen] = useState(
     searchParams.get("new") === "1"
   );
@@ -80,8 +86,14 @@ export function BreakdownsPage() {
   const [attachments, setAttachments] = useState<BreakdownAttachment[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
-  const canReport = user?.role === "supervisor" || user?.role === "operator";
-  const canManage = user?.role === "supervisor" || user?.role === "technician";
+  const canReport =
+    user?.role === "main_employee" ||
+    user?.role === "supervisor" ||
+    user?.role === "operator";
+  const canManage =
+    user?.role === "main_employee" ||
+    user?.role === "supervisor" ||
+    user?.role === "technician";
   const technicians = users.filter(
     (u) => u.role === "technician" && u.status === "active"
   );
@@ -93,10 +105,15 @@ export function BreakdownsPage() {
         b.ticketNumber.toLowerCase().includes(query.toLowerCase()) ||
         b.machineCode.toLowerCase().includes(query.toLowerCase()) ||
         b.title.toLowerCase().includes(query.toLowerCase());
-      const matchesS = statusFilter === "all" || b.status === statusFilter;
-      return matchesQ && matchesS;
+      const matchesS =
+        statusFilter === "all" ||
+        (statusFilter === "active"
+          ? b.status !== "resolved"
+          : b.status === statusFilter);
+      const matchesRepeat = !repeatOnly || b.isRepeatedFault;
+      return matchesQ && matchesS && matchesRepeat;
     });
-  }, [breakdowns, query, statusFilter]);
+  }, [breakdowns, query, statusFilter, repeatOnly]);
 
   const handleReport = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,7 +127,6 @@ export function BreakdownsPage() {
         description,
         faultCategory,
         severity,
-        reportedBy: user,
         attachments,
       });
       setTitle("");
@@ -129,26 +145,36 @@ export function BreakdownsPage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717A]" />
             <Input
               placeholder="Search ticket, machine, fault..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-9 bg-white"
+              className="pl-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-44 bg-white">
+            <SelectTrigger className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="all">All Breakdowns</SelectItem>
+              <SelectItem value="active">Active (Not Fixed)</SelectItem>
               <SelectItem value="open">Open</SelectItem>
-              <SelectItem value="acknowledged">Acknowledged</SelectItem>
-              <SelectItem value="in_repair">In Repair</SelectItem>
-              <SelectItem value="resolved">Resolved</SelectItem>
+              <SelectItem value="acknowledged">Seen</SelectItem>
+              <SelectItem value="in_repair">Fixing</SelectItem>
+              <SelectItem value="resolved">Fixed</SelectItem>
             </SelectContent>
           </Select>
+          <Button
+            type="button"
+            variant={repeatOnly ? "default" : "outline"}
+            size="sm"
+            onClick={() => setRepeatOnly((v) => !v)}
+          >
+            <Repeat className="h-3.5 w-3.5" />
+            {repeatOnly ? "Repeated Problems Only" : "Repeated Problems"}
+          </Button>
         </div>
 
         {canReport && (
@@ -163,12 +189,12 @@ export function BreakdownsPage() {
               <DialogHeader>
                 <DialogTitle>Report Machine Breakdown</DialogTitle>
                 <DialogDescription>
-                  Log a floor breakdown. Repeated faults on the same machine are flagged automatically.
+                  Log a machine problem. Repeated problems on the same machine are flagged automatically.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleReport} className="space-y-4">
                 {formError && (
-                  <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-xs text-[#B91C1C]">
+                  <div className="rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-2.5 text-xs text-[#F87171]">
                     {formError}
                   </div>
                 )}
@@ -190,7 +216,7 @@ export function BreakdownsPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label>Fault Category</Label>
+                    <Label>Problem Type</Label>
                     <Select
                       value={faultCategory}
                       onValueChange={(v) =>
@@ -211,7 +237,7 @@ export function BreakdownsPage() {
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Severity</Label>
+                    <Label>How Urgent?</Label>
                     <Select
                       value={severity}
                       onValueChange={(v) => setSeverity(v as BreakdownSeverity)}
@@ -220,7 +246,7 @@ export function BreakdownsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="critical">Critical (Line Stop)</SelectItem>
+                        <SelectItem value="critical">Line Stopped (Urgent)</SelectItem>
                         <SelectItem value="high">High</SelectItem>
                         <SelectItem value="medium">Medium</SelectItem>
                         <SelectItem value="low">Low</SelectItem>
@@ -274,26 +300,27 @@ export function BreakdownsPage() {
       </div>
 
       {/* Breakdowns Table */}
+      <AnimatedContent trigger="mount" distance={20} duration={0.55}>
       <Card>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                   <th className="px-5 py-3.5">Ticket</th>
                   <th className="px-5 py-3.5">Machine & Issue</th>
-                  <th className="px-5 py-3.5">Severity</th>
+                  <th className="px-5 py-3.5">Urgency</th>
                   <th className="px-5 py-3.5">Status</th>
                   <th className="px-5 py-3.5">Technician</th>
                   <th className="px-5 py-3.5 text-right">Reported</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-white/[0.07]">
                 {filtered.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-10 text-center text-sm text-[#64748B]"
+                      className="px-5 py-10 text-center text-sm text-[#71717A]"
                     >
                       No breakdown reports found.
                     </td>
@@ -303,14 +330,14 @@ export function BreakdownsPage() {
                     <tr
                       key={b.id}
                       onClick={() => setSelectedId(b.id)}
-                      className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+                      className="cursor-pointer transition-colors hover:bg-[#18181B]"
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#475569]">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#A1A1AA]">
                         {b.ticketNumber}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-semibold text-[#2563EB]">
+                          <span className="text-xs font-semibold text-[#A855F7]">
                             {b.machineCode}
                           </span>
                           {b.isRepeatedFault && (
@@ -320,10 +347,10 @@ export function BreakdownsPage() {
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-0.5 font-medium text-[#1E293B]">
+                        <p className="mt-0.5 font-medium text-[#FAFAFA]">
                           {b.title}
                         </p>
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[#A1A1AA]">
                           {b.faultCategory} · Reported by {b.reportedByName}
                         </p>
                       </td>
@@ -333,12 +360,12 @@ export function BreakdownsPage() {
                       <td className="px-5 py-3.5">
                         <BreakdownStatusBadge status={b.status} />
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#475569]">
+                      <td className="px-5 py-3.5 text-xs text-[#A1A1AA]">
                         {b.assignedTechnicianName ?? (
-                          <span className="text-[#94A3B8]">Unassigned</span>
+                          <span className="text-[#71717A]">Unassigned</span>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 text-right text-xs text-[#64748B] tabular-nums">
+                      <td className="px-5 py-3.5 text-right text-xs text-[#A1A1AA] tabular-nums">
                         {formatRelativeTime(b.reportedAt)}
                       </td>
                     </tr>
@@ -349,6 +376,7 @@ export function BreakdownsPage() {
           </div>
         </CardContent>
       </Card>
+      </AnimatedContent>
 
       {/* Breakdown Detail Sheet */}
       <Sheet
@@ -360,7 +388,7 @@ export function BreakdownsPage() {
             <div className="flex flex-col">
               <SheetHeader>
                 <div className="flex items-center gap-2 pr-6">
-                  <span className="font-mono text-xs font-bold text-[#475569]">
+                  <span className="font-mono text-xs font-bold text-[#A1A1AA]">
                     {selected.ticketNumber}
                   </span>
                   <SeverityBadge severity={selected.severity} />
@@ -374,48 +402,48 @@ export function BreakdownsPage() {
 
               <div className="space-y-5 p-6">
                 {selected.isRepeatedFault && (
-                  <div className="flex items-start gap-2.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-xs text-[#92400E]">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
+                  <div className="flex items-start gap-2.5 rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3.5 text-xs text-[#FDE68A]">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
                     <div>
-                      <p className="font-semibold">Repeated Fault Detected</p>
+                      <p className="font-semibold text-[#FBBF24]">Repeated Problem Detected</p>
                       <p className="mt-0.5">
-                        This machine has experienced {selected.repeatCount30d} breakdowns within the configured window. Consider scheduling a root-cause preventive task.
+                        This machine has had {selected.repeatCount30d} breakdowns within the configured window. Consider scheduling a repair check.
                       </p>
                     </div>
                   </div>
                 )}
 
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                     Description
                   </p>
-                  <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm text-[#1E293B]">
+                  <p className="rounded-lg border border-white/[0.09] bg-[#18181B] p-3.5 text-sm text-[#FAFAFA]">
                     {selected.description || "No additional symptoms provided."}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <p className="text-[#64748B]">Fault Category</p>
-                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                    <p className="text-[#71717A]">Problem Type</p>
+                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
                       {selected.faultCategory}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#64748B]">Reported By</p>
-                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                    <p className="text-[#71717A]">Reported By</p>
+                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
                       {selected.reportedByName}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#64748B]">Downtime Logged</p>
-                    <p className="mt-0.5 font-medium text-[#1E293B] tabular-nums">
+                    <p className="text-[#71717A]">Downtime Logged</p>
+                    <p className="mt-0.5 font-medium text-[#FAFAFA] tabular-nums">
                       {formatDurationMinutes(selected.downtimeMinutes)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#64748B]">Assigned Technician</p>
-                    <p className="mt-0.5 font-medium text-[#1E293B]">
+                    <p className="text-[#71717A]">Assigned Technician</p>
+                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
                       {selected.assignedTechnicianName ?? "Unassigned"}
                     </p>
                   </div>
@@ -423,14 +451,14 @@ export function BreakdownsPage() {
 
                 {selected.attachments.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                       Attachments ({selected.attachments.length})
                     </p>
                     <div className="space-y-1.5">
                       {selected.attachments.map((att) => (
                         <div
                           key={att.id}
-                          className="rounded-lg border border-[#E2E8F0] px-3 py-2 text-xs text-[#1E293B]"
+                          className="rounded-lg border border-white/[0.09] bg-[#18181B] px-3 py-2 text-xs text-[#FAFAFA]"
                         >
                           {att.name}
                         </div>
@@ -440,7 +468,7 @@ export function BreakdownsPage() {
                 )}
 
                 {canManage && (
-                  <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
+                  <div className="space-y-3 border-t border-white/[0.09] pt-4">
                     <div className="space-y-1.5">
                       <Label>Assign / Update Status</Label>
                       <Select

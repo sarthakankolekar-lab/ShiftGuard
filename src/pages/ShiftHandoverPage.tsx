@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AnimatedContent } from "@/components/ui/animated-content";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -54,7 +55,9 @@ export function ShiftHandoverPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const canReview =
-    user?.role === "supervisor" || user?.role === "technician";
+    user?.role === "main_employee" ||
+    user?.role === "supervisor" ||
+    user?.role === "technician";
 
   const toggleMachine = (id: string) => {
     setFlaggedMachineIds((prev) =>
@@ -77,7 +80,6 @@ export function ShiftHandoverPage() {
           .filter(Boolean),
         flaggedMachineIds,
         safetyNotes,
-        submittedBy: user,
       });
       setSummary("");
       setUnresolvedRaw("");
@@ -92,22 +94,22 @@ export function ShiftHandoverPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-sm text-[#64748B]">
-          Structured shift-to-shift operational notes, LOTO tags, and unresolved equipment issues.
+        <p className="text-sm text-[#A1A1AA]">
+          Share what happened on your shift, safety lockout tags (LOTO), and problems still open.
         </p>
 
         <Dialog open={newOpen} onOpenChange={setNewOpen}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="h-4 w-4" />
-              Submit Shift Handover
+              Add Shift Update
             </Button>
           </DialogTrigger>
           <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
             <DialogHeader>
-              <DialogTitle>Log Shift Handover</DialogTitle>
+              <DialogTitle>Next Shift Update</DialogTitle>
               <DialogDescription>
-                Summarize line status and highlight anything the incoming shift must watch.
+                Summarize how the machines ran and anything the next shift needs to watch.
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -163,7 +165,7 @@ export function ShiftHandoverPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="ho-issues">
-                  Unresolved Issues (one per line)
+                  Problems Still Open (one per line)
                 </Label>
                 <Textarea
                   id="ho-issues"
@@ -185,8 +187,8 @@ export function ShiftHandoverPage() {
                         onClick={() => toggleMachine(m.id)}
                         className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                           active
-                            ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
-                            : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]"
+                            ? "border-[#A855F7] bg-[#A855F7]/20 text-[#D8B4FE]"
+                            : "border-white/[0.12] bg-[#18181B] text-[#A1A1AA] hover:bg-[#202024] hover:text-[#FAFAFA]"
                         }`}
                       >
                         {m.code}
@@ -224,7 +226,13 @@ export function ShiftHandoverPage() {
       </div>
 
       {/* Handover Cards */}
-      <div className="space-y-4">
+      <AnimatedContent
+        trigger="mount"
+        distance={22}
+        duration={0.58}
+        stagger={0.09}
+        className="space-y-4"
+      >
         {handovers.map((h) => {
           const flagged = machines.filter((m) =>
             h.flaggedMachineIds.includes(m.id)
@@ -252,11 +260,7 @@ export function ShiftHandoverPage() {
                         size="sm"
                         variant="outline"
                         onClick={() =>
-                          void updateHandoverStatus(
-                            h.id,
-                            "acknowledged",
-                            user.name
-                          )
+                          void updateHandoverStatus(h.id, "acknowledged")
                         }
                       >
                         Acknowledge
@@ -265,7 +269,7 @@ export function ShiftHandoverPage() {
                     <Button
                       size="sm"
                       onClick={() =>
-                        void updateHandoverStatus(h.id, "resolved", user.name)
+                        void updateHandoverStatus(h.id, "resolved")
                       }
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -276,13 +280,13 @@ export function ShiftHandoverPage() {
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <p className="text-sm leading-relaxed text-[#1E293B]">
+                <p className="text-sm leading-relaxed text-[#E4E4E7]">
                   {h.summary}
                 </p>
 
                 {flagged.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-[#64748B]">
+                    <span className="text-xs font-medium text-[#A1A1AA]">
                       Flagged Machines:
                     </span>
                     {flagged.map((m) => (
@@ -294,11 +298,11 @@ export function ShiftHandoverPage() {
                 )}
 
                 {h.unresolvedIssues.length > 0 && (
-                  <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB]/70 p-3.5 space-y-1.5">
-                    <p className="text-xs font-semibold text-[#92400E]">
-                      Unresolved Issues ({h.unresolvedIssues.length})
+                  <div className="rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3.5 space-y-1.5">
+                    <p className="text-xs font-semibold text-[#FBBF24]">
+                      Problems Still Open ({h.unresolvedIssues.length})
                     </p>
-                    <ul className="list-disc space-y-1 pl-4 text-xs text-[#78350F]">
+                    <ul className="list-disc space-y-1 pl-4 text-xs text-[#FDE68A]">
                       {h.unresolvedIssues.map((issue, idx) => (
                         <li key={idx}>{issue}</li>
                       ))}
@@ -307,7 +311,7 @@ export function ShiftHandoverPage() {
                 )}
 
                 {h.safetyNotes && (
-                  <div className="flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2]/70 px-3.5 py-2.5 text-xs text-[#B91C1C]">
+                  <div className="flex items-center gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/10 px-3.5 py-2.5 text-xs text-[#F87171]">
                     <ShieldAlert className="h-4 w-4 shrink-0" />
                     <span>
                       <strong className="font-semibold">Safety / LOTO:</strong>{" "}
@@ -317,7 +321,7 @@ export function ShiftHandoverPage() {
                 )}
 
                 {h.acknowledgedByName && (
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#71717A]">
                     Reviewed by {h.acknowledgedByName}
                     {h.acknowledgedAt
                       ? ` · ${formatRelativeTime(h.acknowledgedAt)}`
@@ -328,7 +332,7 @@ export function ShiftHandoverPage() {
             </Card>
           );
         })}
-      </div>
+      </AnimatedContent>
     </div>
   );
 }

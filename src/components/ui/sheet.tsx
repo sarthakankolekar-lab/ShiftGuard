@@ -14,7 +14,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     className={cn(
-      "fixed inset-0 z-50 bg-[#0F172A]/35 backdrop-blur-[1px]",
+      "fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px]",
       className
     )}
     {...props}
@@ -37,10 +37,10 @@ const SheetContent = React.forwardRef<
     <SheetPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed z-50 flex h-full w-full flex-col bg-white shadow-xl transition-transform duration-200 sm:max-w-lg",
+        "fixed z-50 flex h-full w-full flex-col bg-[#111111] text-[#FAFAFA] shadow-2xl transition-transform duration-200 sm:max-w-lg",
         side === "right"
-          ? "inset-y-0 right-0 border-l border-[#E2E8F0]"
-          : "inset-y-0 left-0 border-r border-[#E2E8F0]",
+          ? "inset-y-0 right-0 border-l border-white/[0.1]"
+          : "inset-y-0 left-0 border-r border-white/[0.1]",
         className
       )}
       {...props}
@@ -48,7 +48,7 @@ const SheetContent = React.forwardRef<
       {children}
       <SheetPrimitive.Close
         aria-label="Close panel"
-        className="absolute right-4 top-4 rounded-md p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+        className="absolute right-4 top-4 rounded-md p-1.5 text-[#A1A1AA] transition-colors hover:bg-[#202024] hover:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#A855F7]"
       >
         <X className="h-4 w-4" />
       </SheetPrimitive.Close>
@@ -63,7 +63,7 @@ const SheetHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 border-b border-[#E2E8F0] px-6 py-4 text-left",
+      "flex flex-col space-y-1.5 border-b border-white/[0.09] px-6 py-4 text-left",
       className
     )}
     {...props}
@@ -77,7 +77,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
-    className={cn("text-base font-semibold text-[#1E293B]", className)}
+    className={cn("text-base font-semibold text-[#FAFAFA]", className)}
     {...props}
   />
 ));
@@ -89,7 +89,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-[#64748B]", className)}
+    className={cn("text-sm text-[#A1A1AA]", className)}
     {...props}
   />
 ));

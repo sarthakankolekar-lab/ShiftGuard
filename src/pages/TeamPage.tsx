@@ -45,6 +45,14 @@ export function TeamPage() {
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  // Confirmation dialog state for destructive actions
+  const [confirmAction, setConfirmAction] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
+
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -56,7 +64,6 @@ export function TeamPage() {
         role,
         department: department || "Factory Floor",
         shift,
-        invitedByName: user.name,
       });
       setName("");
       setEmail("");
@@ -86,8 +93,8 @@ export function TeamPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-sm text-[#64748B]">
-          Invitation-only workspace access. Supervisors assign roles before users can register.
+        <p className="text-sm text-[#A1A1AA]">
+          Only invited staff can join. Supervisors set each person's role when creating an invite.
         </p>
 
         <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
@@ -99,14 +106,14 @@ export function TeamPage() {
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Invite Factory Personnel</DialogTitle>
+              <DialogTitle>Invite Factory Staff</DialogTitle>
               <DialogDescription>
-                Generate an invitation code with a locked role for this plant workspace.
+                Create an invite code with a set role for your factory team.
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleInvite} className="space-y-4">
               {error && (
-                <div className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]">
+                <div className="flex items-start gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
                 </div>
@@ -149,6 +156,7 @@ export function TeamPage() {
                       <SelectItem value="operator">Operator</SelectItem>
                       <SelectItem value="technician">Maintenance Tech</SelectItem>
                       <SelectItem value="supervisor">Supervisor</SelectItem>
+                      <SelectItem value="main_employee">Main Employee</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -206,55 +214,76 @@ export function TeamPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                   <th className="px-5 py-3">Member</th>
                   <th className="px-5 py-3">Role</th>
-                  <th className="px-5 py-3">Department & Shift</th>
+                  <th className="px-5 py-3">Department &amp; Shift</th>
                   <th className="px-5 py-3">Status</th>
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
-                {users.map((member) => (
-                  <tr key={member.uid}>
-                    <td className="px-5 py-3.5">
-                      <p className="font-medium text-[#1E293B]">{member.name}</p>
-                      <p className="text-xs text-[#64748B]">{member.email}</p>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <RoleBadge role={member.role} />
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-[#475569]">
-                      <p>{member.department}</p>
-                      <p className="text-[#94A3B8]">{member.shift}</p>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Badge
-                        variant={
-                          member.status === "active" ? "success" : "secondary"
-                        }
-                      >
-                        {member.status === "active" ? "Active" : "Disabled"}
-                      </Badge>
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      {member.uid !== user?.uid && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            void updateUserStatus(
-                              member.uid,
-                              member.status === "active" ? "disabled" : "active"
-                            )
-                          }
-                        >
-                          {member.status === "active" ? "Disable" : "Re-enable"}
-                        </Button>
-                      )}
+              <tbody className="divide-y divide-white/[0.07]">
+                {users.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-5 py-8 text-center text-sm text-[#71717A]"
+                    >
+                      No team members loaded from backend yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  users.map((member) => (
+                    <tr key={member.uid}>
+                      <td className="px-5 py-3.5">
+                        <p className="font-medium text-[#FAFAFA]">{member.name}</p>
+                        <p className="text-xs text-[#A1A1AA]">{member.email}</p>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <RoleBadge role={member.role} />
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-[#A1A1AA]">
+                        <p>{member.department}</p>
+                        <p className="text-[#71717A]">{member.shift}</p>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <Badge
+                          variant={
+                            member.status === "active" ? "success" : "secondary"
+                          }
+                        >
+                          {member.status === "active" ? "Active" : "Disabled"}
+                        </Badge>
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        {member.uid !== user?.uid && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              const nextStatus =
+                                member.status === "active" ? "disabled" : "active";
+                              if (nextStatus === "disabled") {
+                                setConfirmAction({
+                                  title: `Disable ${member.name}?`,
+                                  description:
+                                    "This person will immediately lose access to ShiftGuard until re-enabled.",
+                                  confirmLabel: "Disable Account",
+                                  onConfirm: () =>
+                                    updateUserStatus(member.uid, "disabled"),
+                                });
+                              } else {
+                                void updateUserStatus(member.uid, "active");
+                              }
+                            }}
+                          >
+                            {member.status === "active" ? "Disable" : "Re-enable"}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -273,7 +302,7 @@ export function TeamPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                   <th className="px-5 py-3">Invitee</th>
                   <th className="px-5 py-3">Assigned Role</th>
                   <th className="px-5 py-3">Invitation Code</th>
@@ -281,78 +310,137 @@ export function TeamPage() {
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
-                {invitations.map((inv) => (
-                  <tr key={inv.id}>
-                    <td className="px-5 py-3.5">
-                      <p className="font-medium text-[#1E293B]">{inv.name}</p>
-                      <p className="text-xs text-[#64748B]">{inv.email}</p>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <RoleBadge role={inv.role} />
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <code className="rounded bg-[#F1F5F9] px-2 py-0.5 font-mono text-xs text-[#1E293B]">
-                          {inv.token}
-                        </code>
-                        <button
-                          type="button"
-                          onClick={() => copyToken(inv.id, inv.token)}
-                          className="rounded p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]"
-                          aria-label="Copy invitation code"
-                          title="Copy code"
-                        >
-                          {copiedId === inv.id ? (
-                            <Check className="h-3.5 w-3.5 text-[#16A34A]" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-6 px-2 text-[11px]"
-                          onClick={() => copyInviteLink(inv.id, inv.token)}
-                        >
-                          {copiedId === `link-${inv.id}` ? "Link Copied" : "Copy Link"}
-                        </Button>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Badge
-                        variant={
-                          inv.status === "pending"
-                            ? "warning"
-                            : inv.status === "accepted"
-                              ? "success"
-                              : "secondary"
-                        }
-                      >
-                        {inv.status}
-                      </Badge>
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      {inv.status === "pending" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-[#DC2626] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
-                          onClick={() => void revokeInvitation(inv.id)}
-                        >
-                          <XCircle className="h-3.5 w-3.5" />
-                          Revoke
-                        </Button>
-                      )}
+              <tbody className="divide-y divide-white/[0.07]">
+                {invitations.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-5 py-8 text-center text-sm text-[#71717A]"
+                    >
+                      No invitations found.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  invitations.map((inv) => (
+                    <tr key={inv.id}>
+                      <td className="px-5 py-3.5">
+                        <p className="font-medium text-[#FAFAFA]">{inv.name}</p>
+                        <p className="text-xs text-[#A1A1AA]">{inv.email}</p>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <RoleBadge role={inv.role} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <code className="rounded border border-white/[0.1] bg-[#18181B] px-2 py-0.5 font-mono text-xs text-[#FAFAFA]">
+                            {inv.token}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => copyToken(inv.id, inv.token)}
+                            className="rounded p-1 text-[#A1A1AA] hover:bg-[#202024] hover:text-[#FAFAFA]"
+                            aria-label="Copy invitation code"
+                            title="Copy code"
+                          >
+                            {copiedId === inv.id ? (
+                              <Check className="h-3.5 w-3.5 text-[#22C55E]" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-[11px]"
+                            onClick={() => copyInviteLink(inv.id, inv.token)}
+                          >
+                            {copiedId === `link-${inv.id}`
+                              ? "Link Copied"
+                              : "Copy Link"}
+                          </Button>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <Badge
+                          variant={
+                            inv.status === "pending"
+                              ? "warning"
+                              : inv.status === "accepted"
+                                ? "success"
+                                : "secondary"
+                          }
+                        >
+                          {inv.status}
+                        </Badge>
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        {inv.status === "pending" && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-[#F87171] hover:bg-[#EF4444]/15 hover:text-[#F87171]"
+                            onClick={() =>
+                              setConfirmAction({
+                                title: `Revoke invitation for ${inv.name}?`,
+                                description:
+                                  "The invite code will stop working immediately.",
+                                confirmLabel: "Revoke Invitation",
+                                onConfirm: () => revokeInvitation(inv.id),
+                              })
+                            }
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                            Revoke
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
         </CardContent>
       </Card>
+
+      {/* Destructive Action Confirmation Dialog */}
+      <Dialog
+        open={Boolean(confirmAction)}
+        onOpenChange={(open) => !open && setConfirmAction(null)}
+      >
+        <DialogContent className="sm:max-w-md">
+          {confirmAction && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{confirmAction.title}</DialogTitle>
+                <DialogDescription>
+                  {confirmAction.description}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setConfirmAction(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={async () => {
+                    await confirmAction.onConfirm();
+                    setConfirmAction(null);
+                  }}
+                >
+                  {confirmAction.confirmLabel}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

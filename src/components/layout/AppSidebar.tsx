@@ -1,15 +1,15 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Activity,
   AlertTriangle,
   BarChart3,
   ClipboardCheck,
+  ClipboardList,
   Cpu,
   LayoutDashboard,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Repeat,
   Settings,
   ShieldCheck,
@@ -20,12 +20,6 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import type { UserRole } from "@/types";
 
 interface NavItem {
@@ -36,11 +30,60 @@ interface NavItem {
   badgeCount?: number;
 }
 
+const CLOSE_DELAY_MS = 400;
+
 export function AppSidebar() {
   const { user } = useAuth();
   const { breakdowns, tasks, handovers } = useData();
-  const [expanded, setExpanded] = useState(true);
+  const [desktopOpen, setDesktopOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  const closeTimerRef = useRef<number | null>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const openDesktopSidebar = useCallback(() => {
+    clearCloseTimer();
+    setDesktopOpen(true);
+  }, [clearCloseTimer]);
+
+  const scheduleCloseDesktopSidebar = useCallback(() => {
+    clearCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setDesktopOpen(false);
+      closeTimerRef.current = null;
+    }, CLOSE_DELAY_MS);
+  }, [clearCloseTimer]);
+
+  useEffect(() => {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const noHover = window.matchMedia("(hover: none)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setIsTouchDevice(coarse || noHover);
+    setPrefersReducedMotion(reduced);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        clearCloseTimer();
+        setDesktopOpen(false);
+        setMobileOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      clearCloseTimer();
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [clearCloseTimer]);
 
   if (!user) return null;
 
@@ -58,55 +101,67 @@ export function AppSidebar() {
 
   const navItems: NavItem[] = [
     {
-      label: "Overview",
+      label: "Dashboard",
       to: "/",
       icon: LayoutDashboard,
-      roles: ["supervisor", "operator", "technician"],
+      roles: ["main_employee", "supervisor", "operator", "technician"],
     },
     {
       label: "Machines",
       to: "/machines",
       icon: Cpu,
-      roles: ["supervisor", "operator", "technician"],
+      roles: ["main_employee", "supervisor", "operator", "technician"],
     },
     {
       label: "Breakdowns",
       to: "/breakdowns",
       icon: AlertTriangle,
-      roles: ["supervisor", "operator", "technician"],
+      roles: ["main_employee", "supervisor", "operator", "technician"],
       badgeCount: openBreakdownsCount,
     },
     {
-      label: "Maintenance",
+      label: "Repair Tasks",
       to: "/maintenance",
       icon: Wrench,
-      roles: ["supervisor", "technician"],
+      roles: ["main_employee", "supervisor", "technician"],
       badgeCount: activeTasksCount,
     },
     {
-      label: "Shift Handover",
+      label: "Daily Inspections",
+      to: "/inspections",
+      icon: ClipboardList,
+      roles: ["main_employee", "supervisor", "operator", "technician"],
+    },
+    {
+      label: "Predictive AI",
+      to: "/predictive",
+      icon: Activity,
+      roles: ["main_employee", "supervisor", "technician"],
+    },
+    {
+      label: "Next Shift Update",
       to: "/handover",
       icon: Repeat,
-      roles: ["supervisor", "operator", "technician"],
+      roles: ["main_employee", "supervisor", "operator", "technician"],
       badgeCount: openHandoversCount,
     },
     {
-      label: "Analytics",
+      label: "Reports",
       to: "/analytics",
       icon: BarChart3,
-      roles: ["supervisor"],
+      roles: ["main_employee", "supervisor"],
     },
     {
-      label: "Team & Invitations",
+      label: "Team",
       to: "/team",
       icon: Users,
-      roles: ["supervisor"],
+      roles: ["main_employee", "supervisor"],
     },
     {
       label: "Settings",
       to: "/settings",
       icon: Settings,
-      roles: ["supervisor"],
+      roles: ["main_employee", "supervisor"],
     },
   ];
 
@@ -115,157 +170,167 @@ export function AppSidebar() {
   );
 
   const renderLinks = (isMobile = false) => (
-    <TooltipProvider delayDuration={150}>
-      <nav className="flex flex-col gap-1 px-2.5" aria-label="Primary navigation">
-        {visibleItems.map((item) => {
-          const Icon = item.icon;
-          const linkNode = (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              onClick={() => isMobile && setMobileOpen(false)}
-              className={({ isActive }) =>
-                cn(
-                  "group flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-[#EFF6FF] text-[#2563EB]"
-                    : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#1E293B]",
-                  !expanded && !isMobile && "justify-center px-0"
-                )
-              }
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {(expanded || isMobile) && (
+    <nav className="flex flex-col gap-1 px-2.5" aria-label="Primary navigation">
+      {visibleItems.map((item) => {
+        const Icon = item.icon;
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === "/"}
+            onClick={() => isMobile && setMobileOpen(false)}
+            className={({ isActive }) =>
+              cn(
+                "group flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                isActive
+                  ? "bg-[#20242C] text-white shadow-[inset_3px_0_0_0_#A855F7]"
+                  : "text-[#94A3B8] hover:bg-[#20242C]/70 hover:text-white"
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon
+                  className={cn(
+                    "h-4 w-4 shrink-0 transition-colors",
+                    isActive
+                      ? "text-[#A855F7]"
+                      : "text-[#94A3B8] group-hover:text-white"
+                  )}
+                />
                 <span className="flex-1 truncate">{item.label}</span>
-              )}
-              {(expanded || isMobile) &&
-                item.badgeCount !== undefined &&
-                item.badgeCount > 0 && (
-                  <span className="ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#F1F5F9] px-1.5 text-[11px] font-semibold text-[#334155] tabular-nums">
+                {item.badgeCount !== undefined && item.badgeCount > 0 && (
+                  <span
+                    className={cn(
+                      "ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
+                      isActive
+                        ? "bg-[#A855F7]/20 text-[#E9D5FF]"
+                        : "bg-[#18181B] text-[#A1A1AA]"
+                    )}
+                  >
                     {item.badgeCount}
                   </span>
                 )}
-            </NavLink>
-          );
-
-          if (!expanded && !isMobile) {
-            return (
-              <Tooltip key={item.to}>
-                <TooltipTrigger asChild>{linkNode}</TooltipTrigger>
-                <TooltipContent side="right">
-                  {item.label}
-                  {item.badgeCount ? ` (${item.badgeCount})` : ""}
-                </TooltipContent>
-              </Tooltip>
-            );
-          }
-
-          return linkNode;
-        })}
-      </nav>
-    </TooltipProvider>
+              </>
+            )}
+          </NavLink>
+        );
+      })}
+    </nav>
   );
 
   return (
     <>
-      {/* Desktop Collapsible Sidebar */}
+      {/* Desktop Left-Edge Invisible Hover Activation Zone */}
+      {!isTouchDevice && !desktopOpen && (
+        <div
+          aria-hidden="true"
+          onMouseEnter={openDesktopSidebar}
+          onMouseMove={openDesktopSidebar}
+          onMouseLeave={scheduleCloseDesktopSidebar}
+          className="fixed bottom-0 left-0 top-0 z-30 hidden w-5 md:block"
+        />
+      )}
+
+      {/* Keyboard & Touch Fallback Trigger on Desktop Left Edge */}
+      <button
+        type="button"
+        onClick={() => (desktopOpen ? setDesktopOpen(false) : openDesktopSidebar())}
+        aria-label={desktopOpen ? "Close navigation sidebar" : "Open navigation sidebar"}
+        aria-expanded={desktopOpen}
+        className={cn(
+          "fixed left-3 top-4 z-30 hidden items-center justify-center rounded-lg border border-white/[0.12] bg-[#18181B] p-2 text-[#A1A1AA] shadow-xs transition-colors hover:bg-[#202024] hover:text-[#FAFAFA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]",
+          isTouchDevice
+            ? "md:flex"
+            : "md:sr-only md:focus:not-sr-only md:focus:flex"
+        )}
+      >
+        <Menu className="h-4 w-4" />
+      </button>
+
+      {/* Desktop Left-Side Auto-Open/Close Sidebar */}
       <motion.aside
+        ref={sidebarRef}
         initial={false}
-        animate={{ width: expanded ? 248 : 68 }}
-        transition={{ duration: 0.18, ease: "easeInOut" }}
-        className="hidden h-screen shrink-0 flex-col border-r border-[#E2E8F0] bg-white md:flex"
+        animate={{ x: desktopOpen ? 0 : "-100%" }}
+        transition={{
+          duration: prefersReducedMotion ? 0 : desktopOpen ? 0.5 : 0.4,
+          ease: desktopOpen ? [0.16, 1, 0.3, 1] : [0.4, 0, 0.2, 1],
+        }}
+        onMouseEnter={() => {
+          if (!isTouchDevice) openDesktopSidebar();
+        }}
+        onMouseLeave={() => {
+          if (!isTouchDevice) scheduleCloseDesktopSidebar();
+        }}
+        onFocusCapture={() => clearCloseTimer()}
+        onBlurCapture={(e) => {
+          if (
+            !isTouchDevice &&
+            sidebarRef.current &&
+            !sidebarRef.current.contains(e.relatedTarget as Node | null)
+          ) {
+            scheduleCloseDesktopSidebar();
+          }
+        }}
+        aria-hidden={!desktopOpen}
+        className={cn(
+          "fixed bottom-0 left-0 top-0 z-40 hidden h-screen w-[248px] flex-col border-r border-white/[0.09] bg-[#0A0A0C] text-[#FAFAFA] shadow-[8px_0_24px_-12px_rgba(0,0,0,0.6)] md:flex",
+          !desktopOpen && "pointer-events-none"
+        )}
       >
         {/* Brand Header */}
-        <div
-          className={cn(
-            "flex h-16 items-center border-b border-[#E2E8F0] px-3.5",
-            expanded ? "justify-between" : "justify-center"
-          )}
-        >
-          {expanded ? (
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold tracking-tight text-[#1E293B]">
-                  ShiftGuard
-                </p>
-                <p className="truncate text-[11px] text-[#64748B]">
-                  Downtime Intelligence
-                </p>
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setExpanded(true)}
-              aria-label="Expand sidebar"
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white"
-            >
+        <div className="flex h-16 items-center border-b border-white/[0.09] px-3.5">
+          <div className="flex items-center gap-2.5 overflow-hidden">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#A855F7] text-white">
               <ShieldCheck className="h-4 w-4" />
-            </button>
-          )}
-
-          {expanded && (
-            <button
-              type="button"
-              onClick={() => setExpanded(false)}
-              aria-label="Collapse sidebar"
-              className="rounded-md p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#1E293B]"
-            >
-              <PanelLeftClose className="h-4 w-4" />
-            </button>
-          )}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold tracking-tight text-[#FAFAFA]">
+                ShiftGuard
+              </p>
+              <p className="truncate text-[11px] text-[#71717A]">
+                Machine Downtime
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Navigation Links */}
         <div className="flex-1 overflow-y-auto py-4">{renderLinks(false)}</div>
 
-        {/* Bottom Toggle when collapsed or Factory Indicator when expanded */}
-        <div className="border-t border-[#E2E8F0] p-3">
-          {expanded ? (
-            <div className="flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-2.5 py-2">
-              <ClipboardCheck className="h-4 w-4 shrink-0 text-[#2563EB]" />
-              <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-[#1E293B]">
-                  Single-Plant Workspace
-                </p>
-                <p className="truncate text-[11px] text-[#64748B]">
-                  {user.shift.split(" ")[0]} {user.shift.split(" ")[1]}
-                </p>
-              </div>
+        {/* Bottom Shift Indicator */}
+        <div className="border-t border-white/[0.09] p-3">
+          <div className="flex items-center gap-2 rounded-lg bg-[#18181B] px-2.5 py-2">
+            <ClipboardCheck className="h-4 w-4 shrink-0 text-[#A855F7]" />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-[#FAFAFA]">
+                Factory Floor
+              </p>
+              <p className="truncate text-[11px] text-[#A1A1AA]">
+                {user.shift.split(" ")[0]} {user.shift.split(" ")[1]}
+              </p>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setExpanded(true)}
-              aria-label="Expand sidebar"
-              className="mx-auto flex h-9 w-9 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#1E293B]"
-            >
-              <PanelLeftOpen className="h-4 w-4" />
-            </button>
-          )}
+          </div>
         </div>
       </motion.aside>
 
-      {/* Mobile Top Bar & Drawer */}
-      <div className="flex h-14 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 md:hidden">
+      {/* Mobile Top Bar & Tap Drawer (Left Slide-In) */}
+      <div className="flex h-14 items-center justify-between border-b border-white/[0.09] bg-[#0A0A0C] px-4 text-[#FAFAFA] md:hidden">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            className="rounded-lg p-1.5 text-[#CBD5E1] hover:bg-[#20242C] hover:text-white"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#A855F7] text-white">
             <ShieldCheck className="h-4 w-4" />
           </div>
-          <span className="text-sm font-bold text-[#1E293B]">ShiftGuard</span>
+          <span className="text-sm font-bold text-white">ShiftGuard</span>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open menu"
-          className="rounded-lg p-2 text-[#475569] hover:bg-[#F1F5F9]"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
       </div>
 
       <AnimatePresence>
@@ -274,23 +339,23 @@ export function AppSidebar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#0F172A]/40 md:hidden"
+            className="fixed inset-0 z-50 bg-[#0F172A]/60 md:hidden"
             onClick={() => setMobileOpen(false)}
           >
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              transition={{ duration: 0.24, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="flex h-full w-72 flex-col bg-white shadow-xl"
+              className="flex h-full w-72 flex-col bg-[#111318] text-white shadow-xl"
             >
-              <div className="flex h-14 items-center justify-between border-b border-[#E2E8F0] px-4">
+              <div className="flex h-14 items-center justify-between border-b border-[#20242C] px-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#A855F7] text-white">
                     <ShieldCheck className="h-4 w-4" />
                   </div>
-                  <span className="text-sm font-bold text-[#1E293B]">
+                  <span className="text-sm font-bold text-white">
                     ShiftGuard
                   </span>
                 </div>
@@ -298,7 +363,7 @@ export function AppSidebar() {
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F9]"
+                  className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#20242C] hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>

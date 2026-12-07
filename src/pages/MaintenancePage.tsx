@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Plus, Search, Wrench } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AnimatedContent } from "@/components/ui/animated-content";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,8 +51,11 @@ export function MaintenancePage() {
     addMaintenanceNote,
   } = useData();
 
+  const [searchParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState(
+    searchParams.get("status") ?? "all"
+  );
   const [onlyMine, setOnlyMine] = useState(user?.role === "technician");
   const [selectedTask, setSelectedTask] = useState<MaintenanceTask | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -70,7 +75,8 @@ export function MaintenancePage() {
   const [noteText, setNoteText] = useState("");
   const [partsUsed, setPartsUsed] = useState("");
 
-  const isSupervisor = user?.role === "supervisor";
+  const isSupervisor =
+    user?.role === "supervisor" || user?.role === "main_employee";
   const technicians = users.filter(
     (u) => u.role === "technician" && u.status === "active"
   );
@@ -78,7 +84,9 @@ export function MaintenancePage() {
   const filtered = useMemo(() => {
     return tasks.filter((t) => {
       if (onlyMine && user && t.assignedToUid !== user.uid) return false;
-      if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      if (statusFilter === "active" && t.status === "completed") return false;
+      if (statusFilter !== "all" && statusFilter !== "active" && t.status !== statusFilter)
+        return false;
       if (
         query.trim() &&
         !t.taskCode.toLowerCase().includes(query.toLowerCase()) &&
@@ -110,7 +118,6 @@ export function MaintenancePage() {
       assignedToUid: targetTechUid,
       dueDate,
       estimatedMinutes: Number(estimatedMinutes) || 60,
-      createdByName: user.name,
     });
     setTitle("");
     setDescription("");
@@ -120,7 +127,7 @@ export function MaintenancePage() {
   const handleAddNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !liveSelectedTask || !noteText.trim()) return;
-    await addMaintenanceNote(liveSelectedTask.id, user, noteText);
+    await addMaintenanceNote(liveSelectedTask.id, noteText);
     setNoteText("");
   };
 
@@ -129,24 +136,25 @@ export function MaintenancePage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717A]" />
             <Input
               placeholder="Search task code, machine, title..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-9 bg-white"
+              className="pl-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-44 bg-white">
+            <SelectTrigger className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Tasks</SelectItem>
+              <SelectItem value="all">All Repair Tasks</SelectItem>
+              <SelectItem value="active">Open Tasks</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="awaiting_parts">Awaiting Parts</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="in_progress">Working On It</SelectItem>
+              <SelectItem value="awaiting_parts">Waiting for Parts</SelectItem>
+              <SelectItem value="completed">Done</SelectItem>
             </SelectContent>
           </Select>
           {user?.role === "technician" && (
@@ -155,7 +163,7 @@ export function MaintenancePage() {
               size="sm"
               onClick={() => setOnlyMine((v) => !v)}
             >
-              {onlyMine ? "Showing: My Tasks" : "Showing: All Plant Tasks"}
+              {onlyMine ? "Showing: My Tasks" : "Showing: All Factory Tasks"}
             </Button>
           )}
         </div>
@@ -165,14 +173,14 @@ export function MaintenancePage() {
             <DialogTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4" />
-                Assign Maintenance Task
+                Add Repair Task
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-lg">
               <DialogHeader>
-                <DialogTitle>Assign Maintenance Task</DialogTitle>
+                <DialogTitle>Add Repair Task</DialogTitle>
                 <DialogDescription>
-                  Create a corrective or preventive work order for a technician.
+                  Assign a repair or scheduled check to a technician.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleCreateTask} className="space-y-4">
@@ -289,12 +297,13 @@ export function MaintenancePage() {
       </div>
 
       {/* Tasks Table */}
+      <AnimatedContent trigger="mount" distance={20} duration={0.55}>
       <Card>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                   <th className="px-5 py-3.5">Task</th>
                   <th className="px-5 py-3.5">Machine & Scope</th>
                   <th className="px-5 py-3.5">Priority</th>
@@ -303,14 +312,14 @@ export function MaintenancePage() {
                   <th className="px-5 py-3.5 text-right">Due Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-white/[0.07]">
                 {filtered.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-10 text-center text-sm text-[#64748B]"
+                      className="px-5 py-10 text-center text-sm text-[#71717A]"
                     >
-                      No maintenance tasks match your filter.
+                      No repair tasks match your filter.
                     </td>
                   </tr>
                 ) : (
@@ -321,19 +330,19 @@ export function MaintenancePage() {
                         setSelectedTask(t);
                         setPartsUsed(t.partsUsed ?? "");
                       }}
-                      className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+                      className="cursor-pointer transition-colors hover:bg-[#18181B]"
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#475569]">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#A1A1AA]">
                         {t.taskCode}
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className="text-xs font-semibold text-[#2563EB]">
+                        <span className="text-xs font-semibold text-[#A855F7]">
                           {t.machineCode}
                         </span>
-                        <p className="mt-0.5 font-medium text-[#1E293B]">
+                        <p className="mt-0.5 font-medium text-[#FAFAFA]">
                           {t.title}
                         </p>
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[#A1A1AA]">
                           Est. {formatDurationMinutes(t.estimatedMinutes)} ·{" "}
                           {t.notes.length} note(s)
                         </p>
@@ -344,10 +353,10 @@ export function MaintenancePage() {
                       <td className="px-5 py-3.5">
                         <TaskStatusBadge status={t.status} />
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#334155]">
+                      <td className="px-5 py-3.5 text-xs text-[#E4E4E7]">
                         {t.assignedToName}
                       </td>
-                      <td className="px-5 py-3.5 text-right text-xs text-[#64748B] tabular-nums">
+                      <td className="px-5 py-3.5 text-right text-xs text-[#A1A1AA] tabular-nums">
                         {t.dueDate}
                       </td>
                     </tr>
@@ -358,6 +367,7 @@ export function MaintenancePage() {
           </div>
         </CardContent>
       </Card>
+      </AnimatedContent>
 
       {/* Task Detail & Repair Notes Sheet */}
       <Sheet
@@ -369,7 +379,7 @@ export function MaintenancePage() {
             <div className="flex flex-col">
               <SheetHeader>
                 <div className="flex items-center gap-2 pr-6">
-                  <span className="font-mono text-xs font-bold text-[#475569]">
+                  <span className="font-mono text-xs font-bold text-[#A1A1AA]">
                     {liveSelectedTask.taskCode}
                   </span>
                   <PriorityBadge priority={liveSelectedTask.priority} />
@@ -382,11 +392,11 @@ export function MaintenancePage() {
               </SheetHeader>
 
               <div className="space-y-5 p-6">
-                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm text-[#1E293B]">
+                <div className="rounded-lg border border-white/[0.09] bg-[#18181B] p-3.5 text-sm text-[#FAFAFA]">
                   {liveSelectedTask.description || "No detailed instructions."}
                 </div>
 
-                <div className="space-y-3 border-b border-[#E2E8F0] pb-5">
+                <div className="space-y-3 border-b border-white/[0.09] pb-5">
                   <div className="space-y-1.5">
                     <Label>Repair Status</Label>
                     <Select
@@ -441,32 +451,32 @@ export function MaintenancePage() {
                 {/* Repair Notes Log */}
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <Wrench className="h-4 w-4 text-[#2563EB]" />
-                    <h4 className="text-sm font-semibold text-[#1E293B]">
+                    <Wrench className="h-4 w-4 text-[#A855F7]" />
+                    <h4 className="text-sm font-semibold text-[#FAFAFA]">
                       Repair Notes ({liveSelectedTask.notes.length})
                     </h4>
                   </div>
 
                   <div className="space-y-2.5">
                     {liveSelectedTask.notes.length === 0 ? (
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-xs text-[#71717A]">
                         No technician notes added yet.
                       </p>
                     ) : (
                       liveSelectedTask.notes.map((n) => (
                         <div
                           key={n.id}
-                          className="rounded-lg border border-[#E2E8F0] p-3 space-y-1"
+                          className="rounded-lg border border-white/[0.09] bg-[#18181B] p-3 space-y-1"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-[#1E293B]">
+                            <span className="font-semibold text-[#FAFAFA]">
                               {n.authorName}
                             </span>
-                            <span className="text-[#94A3B8]">
+                            <span className="text-[#71717A]">
                               {formatRelativeTime(n.createdAt)}
                             </span>
                           </div>
-                          <p className="text-xs text-[#334155]">{n.text}</p>
+                          <p className="text-xs text-[#A1A1AA]">{n.text}</p>
                         </div>
                       ))
                     )}
