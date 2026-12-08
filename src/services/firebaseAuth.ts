@@ -33,4 +33,9 @@ export async function getFirebaseIdToken(forceRefresh = false): Promise<string |
   return auth.currentUser.getIdToken(forceRefresh);
 }
 
+if (typeof window !== "undefined") {
+  (window as Window & { __shiftguardGetIdToken?: () => Promise<string | null> }).__shiftguardGetIdToken =
+    () => getFirebaseIdToken(true);
+}
+
 export { app, auth };

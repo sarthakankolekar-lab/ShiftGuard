@@ -14,7 +14,15 @@ dist-ssr/
 *firebase-adminsdk*.json
 *service-account*.json
 *serviceAccount*.json
+backend/secrets
 backend/secrets/
+
+# Local demo seed outputs & credential exports
+*demo-credentials*
+*seed-credentials*
+seed-output*.json
+seed-output*.txt
+*.credentials.json/
 credentials*.json
 *.pem
 *.key
@@ -64,3 +72,11 @@ __pycache__/
 *.sqlite3
 
 backend/secrets
+backend/secrets/
+
+# Local demo seed outputs & credential exports
+*demo-credentials*
+*seed-credentials*
+seed-output*.json
+seed-output*.txt
+*.credentials.json

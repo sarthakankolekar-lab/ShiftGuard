@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     PREDICTION_API_SECRET: str = ""
 
     BOOTSTRAP_SECRET: str = ""
+    ENABLE_DEMO_SEED: bool = False
 
     MAX_UPLOAD_BYTES: int = 10 * 1024 * 1024  # 10 MB
 

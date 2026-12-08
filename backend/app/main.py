@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.api.routes import (
+    admin_seed,
     auth,
     breakdowns,
     handovers,
@@ -100,6 +101,7 @@ def health_check():
     }
 
 
+app.include_router(admin_seed.router)
 app.include_router(auth.router)
 app.include_router(machines.router)
 app.include_router(breakdowns.router)
