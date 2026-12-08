@@ -49,7 +49,7 @@ export function SettingsPage() {
         <CardContent>
           <form onSubmit={handleSave} className="space-y-4">
             {error && (
-              <div className="flex items-start gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
+              <div className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -98,8 +98,8 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="border-t border-white/[0.09] pt-4">
-              <h4 className="mb-3 text-sm font-semibold text-[#FAFAFA]">
+            <div className="border-t border-[#E2E8F0] pt-4">
+              <h4 className="mb-3 text-sm font-semibold text-[#1E293B]">
                 Repeated Problem Alerts
               </h4>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -156,7 +156,7 @@ export function SettingsPage() {
 
             <div className="flex items-center justify-between pt-2">
               {saved ? (
-                <span className="flex items-center gap-1.5 text-xs font-medium text-[#4ADE80]">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-[#15803D]">
                   <CheckCircle2 className="h-4 w-4" />
                   Settings saved
                 </span>
@@ -175,7 +175,7 @@ export function SettingsPage() {
       <Card>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-2.5">
-            <Server className="h-5 w-5 text-[#A855F7]" />
+            <Server className="h-5 w-5 text-[#2563EB]" />
             <div>
               <CardTitle>Authentication &amp; Backend Connection</CardTitle>
               <CardDescription>
@@ -187,21 +187,21 @@ export function SettingsPage() {
             {isApiConfigured ? "Server 1 Configured" : "Pending Configuration"}
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-2 text-xs text-[#A1A1AA]">
+        <CardContent className="space-y-2 text-xs text-[#64748B]">
           {isApiConfigured ? (
             <p>
               Server 1 endpoint:{" "}
-              <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">
+              <code className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[#1E293B]">
                 {API_BASE_URL}
               </code>
             </p>
           ) : (
             <p>
               Set{" "}
-              <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">
+              <code className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[#1E293B]">
                 VITE_API_BASE_URL
               </code>{" "}
-              and <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">VITE_FIREBASE_*</code> in <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">.env.local</code>.
+              and <code className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[#1E293B]">VITE_FIREBASE_*</code> in <code className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[#1E293B]">.env.local</code>.
             </p>
           )}
         </CardContent>

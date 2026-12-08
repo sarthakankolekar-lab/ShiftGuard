@@ -28,7 +28,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { formatDurationMinutes } from "@/lib/utils";
 
-const PIE_COLORS = ["#A855F7", "#F59E0B", "#EF4444", "#22C55E", "#71717A", "#38BDF8"];
+const PIE_COLORS = ["#2563EB", "#F59E0B", "#EF4444", "#22C55E", "#71717A", "#38BDF8"];
 
 export function AnalyticsPage() {
   const { machines, breakdowns, settings } = useData();
@@ -99,7 +99,7 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-sm text-[#A1A1AA]">
+        <p className="text-sm text-[#64748B]">
           See where machine downtime happens most and which machines keep breaking down.
         </p>
         <Select value={range} onValueChange={setRange}>
@@ -117,10 +117,10 @@ export function AnalyticsPage() {
       {machines.length === 0 && breakdowns.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-sm font-medium text-[#FAFAFA]">
+            <p className="text-sm font-medium text-[#1E293B]">
               No analytics available yet.
             </p>
-            <p className="mt-1 text-xs text-[#A1A1AA]">
+            <p className="mt-1 text-xs text-[#64748B]">
               Downtime trends, fault distributions, and machine Pareto rankings will appear after real machine and breakdown records are entered.
             </p>
           </CardContent>
@@ -137,8 +137,8 @@ export function AnalyticsPage() {
         className="grid gap-6 lg:grid-cols-3"
       >
         <SpotlightCard
-          theme="dark"
-          spotlightColor="#ffffff"
+          theme="light"
+          spotlightColor="#2563EB"
           intensity={0.15}
           spotlightSize={240}
           softness={0.7}
@@ -164,27 +164,27 @@ export function AnalyticsPage() {
                 >
                   <defs>
                     <linearGradient id="analyticsArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#A855F7" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#A855F7" stopOpacity={0.01} />
+                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#A1A1AA" }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: "#A1A1AA" }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#18181B",
-                      borderColor: "rgba(255,255,255,0.12)",
+                      backgroundColor: "#FFFFFF",
+                      borderColor: "#E2E8F0",
                       borderRadius: "8px",
                       fontSize: "12px",
-                      color: "#FAFAFA",
+                      color: "#1E293B",
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="downtimeMins"
                     name="Downtime (mins)"
-                    stroke="#A855F7"
+                    stroke="#2563EB"
                     strokeWidth={2}
                     fill="url(#analyticsArea)"
                   />
@@ -195,8 +195,8 @@ export function AnalyticsPage() {
         </SpotlightCard>
 
         <SpotlightCard
-          theme="dark"
-          spotlightColor="#ffffff"
+          theme="light"
+          spotlightColor="#2563EB"
           intensity={0.15}
           spotlightSize={240}
           softness={0.7}
@@ -236,17 +236,17 @@ export function AnalyticsPage() {
               }}
             >
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-                <span className="text-xl font-bold text-[#FAFAFA] tabular-nums">
+                <span className="text-xl font-bold text-[#1E293B] tabular-nums">
                   {breakdowns.length}
                 </span>
-                <span className="text-[11px] text-[#A1A1AA]">Total</span>
+                <span className="text-[11px] text-[#64748B]">Total</span>
               </div>
 
               {activeSlice !== null &&
                 categoryData[activeSlice] &&
                 pieTooltipPos && (
                   <div
-                    className="pointer-events-none absolute z-20 flex items-center gap-2 whitespace-nowrap rounded-lg border border-white/[0.14] bg-[#18181B] px-2.5 py-1.5 text-xs font-medium text-[#FAFAFA] shadow-xl transition-all duration-100"
+                    className="pointer-events-none absolute z-20 flex items-center gap-2 whitespace-nowrap rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#1E293B] shadow-xl transition-all duration-100"
                     style={{
                       left: `${pieTooltipPos.x}px`,
                       top: `${pieTooltipPos.y}px`,
@@ -307,13 +307,13 @@ export function AnalyticsPage() {
                   key={entry.name}
                   onMouseEnter={() => setActiveSlice(idx)}
                   onMouseLeave={() => setActiveSlice(null)}
-                  className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 transition-colors hover:bg-[#18181B]"
+                  className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 transition-colors hover:bg-[#F8FAFC]"
                 >
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
                   />
-                  <span className="truncate text-[#A1A1AA]">
+                  <span className="truncate text-[#64748B]">
                     {entry.name} ({entry.value})
                   </span>
                 </div>
@@ -339,32 +339,32 @@ export function AnalyticsPage() {
                   data={paretoData}
                   margin={{ top: 10, right: 16, left: -12, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
-                  <XAxis dataKey="code" tick={{ fontSize: 11, fill: "#A1A1AA" }} axisLine={false} tickLine={false} />
-                  <YAxis yAxisId="left" tick={{ fontSize: 11, fill: "#A1A1AA" }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="code" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                  <YAxis yAxisId="left" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
                     domain={[0, 100]}
                     unit="%"
-                    tick={{ fontSize: 11, fill: "#A1A1AA" }}
+                    tick={{ fontSize: 11, fill: "#64748B" }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#18181B",
-                      borderColor: "rgba(255,255,255,0.12)",
+                      backgroundColor: "#FFFFFF",
+                      borderColor: "#E2E8F0",
                       borderRadius: "8px",
                       fontSize: "12px",
-                      color: "#FAFAFA",
+                      color: "#1E293B",
                     }}
                   />
                   <Bar
                     yAxisId="left"
                     dataKey="downtimeMins"
                     name="Downtime (mins)"
-                    fill="#A855F7"
+                    fill="#2563EB"
                     radius={[6, 6, 0, 0]}
                     barSize={40}
                   />
@@ -396,7 +396,7 @@ export function AnalyticsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="px-5 py-3">Machine</th>
                   <th className="px-5 py-3">Line</th>
                   <th className="px-5 py-3 text-right">Faults (30d)</th>
@@ -404,27 +404,27 @@ export function AnalyticsPage() {
                   <th className="px-5 py-3 text-right">Priority</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {repeatMachines.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-8 text-center text-sm text-[#71717A]">
+                    <td colSpan={5} className="px-5 py-8 text-center text-sm text-[#64748B]">
                       No machines currently exceed the repeated fault threshold.
                     </td>
                   </tr>
                 ) : (
                   repeatMachines.map((m) => (
                     <tr key={m.id}>
-                      <td className="px-5 py-3.5 font-medium text-[#FAFAFA]">
-                        <span className="font-mono text-xs font-semibold text-[#A855F7] mr-2">
+                      <td className="px-5 py-3.5 font-medium text-[#1E293B]">
+                        <span className="font-mono text-xs font-semibold text-[#2563EB] mr-2">
                           {m.code}
                         </span>
                         {m.name}
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#A1A1AA]">{m.line}</td>
-                      <td className="px-5 py-3.5 text-right font-semibold tabular-nums text-[#F87171]">
+                      <td className="px-5 py-3.5 text-xs text-[#64748B]">{m.line}</td>
+                      <td className="px-5 py-3.5 text-right font-semibold tabular-nums text-[#DC2626]">
                         {m.totalBreakdowns30d}
                       </td>
-                      <td className="px-5 py-3.5 text-right tabular-nums text-[#A1A1AA]">
+                      <td className="px-5 py-3.5 text-right tabular-nums text-[#64748B]">
                         {formatDurationMinutes(m.totalDowntimeMins30d)}
                       </td>
                       <td className="px-5 py-3.5 text-right">

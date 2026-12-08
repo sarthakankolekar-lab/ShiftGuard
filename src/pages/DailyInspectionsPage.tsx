@@ -324,7 +324,7 @@ export function DailyInspectionsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-sm text-[#A1A1AA]">
+        <p className="text-sm text-[#64748B]">
           Record daily machine readings, physical checks, or upload batch inspection sheets.
         </p>
         <Button type="button" variant="outline" size="sm" onClick={downloadCsvTemplate}>
@@ -354,19 +354,19 @@ export function DailyInspectionsPage() {
               </CardHeader>
               <CardContent>
                 {machines.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-white/[0.12] p-8 text-center text-sm text-[#A1A1AA]">
+                  <div className="rounded-xl border border-dashed border-[#CBD5E1] p-8 text-center text-sm text-[#64748B]">
                     No registered machines available. Add machines in the Machines page (requires connected backend).
                   </div>
                 ) : (
                   <form onSubmit={handleSubmitInspection} className="space-y-6">
                     {submitError && (
-                      <div className="flex items-start gap-2.5 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
+                      <div className="flex items-start gap-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{submitError}</span>
                       </div>
                     )}
                     {submitSuccess && (
-                      <div className="flex items-start gap-2.5 rounded-lg border border-[#22C55E]/30 bg-[#22C55E]/15 p-3 text-xs text-[#4ADE80]">
+                      <div className="flex items-start gap-2.5 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-3 text-xs text-[#15803D]">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{submitSuccess}</span>
                       </div>
@@ -425,13 +425,13 @@ export function DailyInspectionsPage() {
                     </div>
 
                     {/* Configurable Sensor Readings */}
-                    <div className="space-y-3 rounded-xl border border-white/[0.09] bg-[#18181B] p-4">
+                    <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                         <div>
-                          <h4 className="text-sm font-semibold text-[#FAFAFA]">
+                          <h4 className="text-sm font-semibold text-[#1E293B]">
                             Machine Readings
                           </h4>
-                          <p className="text-xs text-[#A1A1AA]">
+                          <p className="text-xs text-[#64748B]">
                             Toggle sensors available on {selectedMachine?.code ?? "this machine"}
                           </p>
                         </div>
@@ -445,8 +445,8 @@ export function DailyInspectionsPage() {
                                 onClick={() => toggleSensor(s.key)}
                                 className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
                                   active
-                                    ? "border-[#A855F7] bg-[#A855F7]/20 text-[#E9D5FF]"
-                                    : "border-white/[0.1] bg-[#111111] text-[#71717A] hover:text-[#FAFAFA]"
+                                    ? "border-[#2563EB] bg-[#2563EB]/20 text-[#E9D5FF]"
+                                    : "border-white/[0.1] bg-white text-[#64748B] hover:text-[#1E293B]"
                                 }`}
                               >
                                 {s.label}
@@ -484,7 +484,7 @@ export function DailyInspectionsPage() {
 
                     {/* Physical Checklist */}
                     <div className="space-y-3">
-                      <h4 className="text-sm font-semibold text-[#FAFAFA]">
+                      <h4 className="text-sm font-semibold text-[#1E293B]">
                         Physical Inspection Checklist
                       </h4>
                       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -494,10 +494,10 @@ export function DailyInspectionsPage() {
                           return (
                             <div
                               key={item.key}
-                              className="rounded-xl border border-white/[0.09] bg-[#18181B] p-3.5 space-y-2.5"
+                              className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-2.5"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-sm font-medium text-[#FAFAFA]">
+                                <span className="text-sm font-medium text-[#1E293B]">
                                   {item.label}
                                 </span>
                                 <ChecklistStatusBadge status={item.status} />
@@ -577,20 +577,20 @@ export function DailyInspectionsPage() {
             </CardHeader>
             <CardContent className="space-y-5">
               {!isApiConfigured && (
-                <div className="rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3.5 text-xs text-[#FDE68A]">
-                  File processing requires Server 1 (<code className="rounded bg-black/30 px-1 py-0.5">VITE_API_BASE_URL</code>) to be connected. Upload will not be simulated locally.
+                <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-xs text-[#92400E]">
+                  File processing requires Server 1 (<code className="rounded bg-[#F1F5F9] px-1 py-0.5">VITE_API_BASE_URL</code>) to be connected. Upload will not be simulated locally.
                 </div>
               )}
 
               {uploadError && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
+                <div className="flex items-start gap-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{uploadError}</span>
                 </div>
               )}
 
               {uploadSuccess && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-[#22C55E]/30 bg-[#22C55E]/15 p-3 text-xs text-[#4ADE80]">
+                <div className="flex items-start gap-2.5 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-3 text-xs text-[#15803D]">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{uploadSuccess}</span>
                 </div>
@@ -604,15 +604,15 @@ export function DailyInspectionsPage() {
                   const file = e.dataTransfer.files?.[0];
                   if (file) setSelectedFile(file);
                 }}
-                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.15] bg-[#18181B] px-6 py-8 text-center transition-colors hover:border-[#A855F7] hover:bg-[#A855F7]/10"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.15] bg-[#F8FAFC] px-6 py-8 text-center transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF]"
               >
-                <UploadCloud className="mb-2 h-8 w-8 text-[#A1A1AA]" />
-                <p className="text-sm font-medium text-[#FAFAFA]">
+                <UploadCloud className="mb-2 h-8 w-8 text-[#64748B]" />
+                <p className="text-sm font-medium text-[#1E293B]">
                   {selectedFile
                     ? selectedFile.name
                     : "Click or drop Excel / CSV inspection file"}
                 </p>
-                <p className="mt-1 text-xs text-[#A1A1AA]">
+                <p className="mt-1 text-xs text-[#64748B]">
                   Supported formats: .xlsx, .xls, .csv
                 </p>
                 <input
@@ -648,13 +648,13 @@ export function DailyInspectionsPage() {
               </div>
 
               {preview && (
-                <div className="space-y-4 border-t border-white/[0.09] pt-5">
+                <div className="space-y-4 border-t border-[#E2E8F0] pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h4 className="text-sm font-semibold text-[#FAFAFA]">
+                      <h4 className="text-sm font-semibold text-[#1E293B]">
                         Extracted Records Preview ({preview.fileName})
                       </h4>
-                      <p className="text-xs text-[#A1A1AA]">
+                      <p className="text-xs text-[#64748B]">
                         {preview.validRows} valid · {preview.errorRows} with errors. Edit cells below to fix validation issues.
                       </p>
                     </div>
@@ -667,10 +667,10 @@ export function DailyInspectionsPage() {
                     </Button>
                   </div>
 
-                  <div className="overflow-x-auto rounded-xl border border-white/[0.09]">
+                  <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-white/[0.09] bg-[#18181B] text-[#A1A1AA]">
+                        <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
                           <th className="px-3 py-2.5">Row</th>
                           <th className="px-3 py-2.5">Machine Code</th>
                           <th className="px-3 py-2.5">Date</th>
@@ -680,10 +680,10 @@ export function DailyInspectionsPage() {
                           <th className="px-3 py-2.5">Validation</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.07]">
+                      <tbody className="divide-y divide-[#E2E8F0]">
                         {preview.rows.map((row) => (
                           <tr key={row.rowIndex}>
-                            <td className="px-3 py-2 text-[#71717A] tabular-nums">
+                            <td className="px-3 py-2 text-[#64748B] tabular-nums">
                               {row.rowIndex}
                             </td>
                             <td className="px-3 py-2">
@@ -753,11 +753,11 @@ export function DailyInspectionsPage() {
                             </td>
                             <td className="px-3 py-2">
                               {row.errors.length > 0 ? (
-                                <span className="text-[#F87171]">
+                                <span className="text-[#DC2626]">
                                   {row.errors.join("; ")}
                                 </span>
                               ) : (
-                                <span className="text-[#4ADE80]">Valid</span>
+                                <span className="text-[#15803D]">Valid</span>
                               )}
                             </td>
                           </tr>
@@ -778,7 +778,7 @@ export function DailyInspectionsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                       <th className="px-5 py-3.5">Date & Shift</th>
                       <th className="px-5 py-3.5">Machine</th>
                       <th className="px-5 py-3.5">Inspector</th>
@@ -786,15 +786,15 @@ export function DailyInspectionsPage() {
                       <th className="px-5 py-3.5">Condition</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.07]">
+                  <tbody className="divide-y divide-[#E2E8F0]">
                     {inspections.length === 0 ? (
                       <tr>
                         <td
                           colSpan={5}
-                          className="px-5 py-12 text-center text-sm text-[#71717A]"
+                          className="px-5 py-12 text-center text-sm text-[#64748B]"
                         >
                           <div className="flex flex-col items-center gap-3">
-                            <p className="text-[#A1A1AA]">
+                            <p className="text-[#64748B]">
                               No inspections submitted yet.
                             </p>
                             <Button
@@ -811,22 +811,22 @@ export function DailyInspectionsPage() {
                     ) : (
                       inspections.map((ins) => (
                         <tr key={ins.id}>
-                          <td className="px-5 py-3.5 text-xs text-[#FAFAFA] tabular-nums">
+                          <td className="px-5 py-3.5 text-xs text-[#1E293B] tabular-nums">
                             <p className="font-medium">{ins.inspectionDate}</p>
-                            <p className="text-[#71717A]">{ins.shift}</p>
+                            <p className="text-[#64748B]">{ins.shift}</p>
                           </td>
                           <td className="px-5 py-3.5">
-                            <span className="font-mono text-xs font-semibold text-[#A855F7]">
+                            <span className="font-mono text-xs font-semibold text-[#2563EB]">
                               {ins.machineCode}
                             </span>
-                            <p className="text-xs text-[#A1A1AA]">
+                            <p className="text-xs text-[#64748B]">
                               {ins.machineName}
                             </p>
                           </td>
-                          <td className="px-5 py-3.5 text-xs text-[#E4E4E7]">
+                          <td className="px-5 py-3.5 text-xs text-[#334155]">
                             {ins.inspectorName}
                           </td>
-                          <td className="px-5 py-3.5 text-xs text-[#A1A1AA] tabular-nums">
+                          <td className="px-5 py-3.5 text-xs text-[#64748B] tabular-nums">
                             {[
                               ins.readings.temperatureC != null &&
                                 `${ins.readings.temperatureC}°C`,
@@ -844,7 +844,7 @@ export function DailyInspectionsPage() {
                                 risk={ins.riskClassification}
                               />
                             ) : (
-                              <span className="text-xs text-[#71717A]">
+                              <span className="text-xs text-[#64748B]">
                                 Recorded
                               </span>
                             )}

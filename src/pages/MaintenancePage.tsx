@@ -136,7 +136,7 @@ export function MaintenancePage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717A]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
             <Input
               placeholder="Search task code, machine, title..."
               value={query}
@@ -303,7 +303,7 @@ export function MaintenancePage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="px-5 py-3.5">Task</th>
                   <th className="px-5 py-3.5">Machine & Scope</th>
                   <th className="px-5 py-3.5">Priority</th>
@@ -312,16 +312,16 @@ export function MaintenancePage() {
                   <th className="px-5 py-3.5 text-right">Due Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {filtered.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-12 text-center text-sm text-[#71717A]"
+                      className="px-5 py-12 text-center text-sm text-[#64748B]"
                     >
                       {tasks.length === 0 ? (
                         <div className="flex flex-col items-center gap-3">
-                          <p className="text-[#A1A1AA]">
+                          <p className="text-[#64748B]">
                             No maintenance tasks assigned yet.
                           </p>
                           {isSupervisor && machines.length > 0 && (
@@ -348,19 +348,19 @@ export function MaintenancePage() {
                         setSelectedTask(t);
                         setPartsUsed(t.partsUsed ?? "");
                       }}
-                      className="cursor-pointer transition-colors hover:bg-[#18181B]"
+                      className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#A1A1AA]">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#64748B]">
                         {t.taskCode}
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className="text-xs font-semibold text-[#A855F7]">
+                        <span className="text-xs font-semibold text-[#2563EB]">
                           {t.machineCode}
                         </span>
-                        <p className="mt-0.5 font-medium text-[#FAFAFA]">
+                        <p className="mt-0.5 font-medium text-[#1E293B]">
                           {t.title}
                         </p>
-                        <p className="text-xs text-[#A1A1AA]">
+                        <p className="text-xs text-[#64748B]">
                           Est. {formatDurationMinutes(t.estimatedMinutes)} ·{" "}
                           {t.notes.length} note(s)
                         </p>
@@ -371,10 +371,10 @@ export function MaintenancePage() {
                       <td className="px-5 py-3.5">
                         <TaskStatusBadge status={t.status} />
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#E4E4E7]">
+                      <td className="px-5 py-3.5 text-xs text-[#334155]">
                         {t.assignedToName}
                       </td>
-                      <td className="px-5 py-3.5 text-right text-xs text-[#A1A1AA] tabular-nums">
+                      <td className="px-5 py-3.5 text-right text-xs text-[#64748B] tabular-nums">
                         {t.dueDate}
                       </td>
                     </tr>
@@ -397,7 +397,7 @@ export function MaintenancePage() {
             <div className="flex flex-col">
               <SheetHeader>
                 <div className="flex items-center gap-2 pr-6">
-                  <span className="font-mono text-xs font-bold text-[#A1A1AA]">
+                  <span className="font-mono text-xs font-bold text-[#64748B]">
                     {liveSelectedTask.taskCode}
                   </span>
                   <PriorityBadge priority={liveSelectedTask.priority} />
@@ -410,11 +410,11 @@ export function MaintenancePage() {
               </SheetHeader>
 
               <div className="space-y-5 p-6">
-                <div className="rounded-lg border border-white/[0.09] bg-[#18181B] p-3.5 text-sm text-[#FAFAFA]">
+                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm text-[#1E293B]">
                   {liveSelectedTask.description || "No detailed instructions."}
                 </div>
 
-                <div className="space-y-3 border-b border-white/[0.09] pb-5">
+                <div className="space-y-3 border-b border-[#E2E8F0] pb-5">
                   <div className="space-y-1.5">
                     <Label>Repair Status</Label>
                     <Select
@@ -469,32 +469,32 @@ export function MaintenancePage() {
                 {/* Repair Notes Log */}
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <Wrench className="h-4 w-4 text-[#A855F7]" />
-                    <h4 className="text-sm font-semibold text-[#FAFAFA]">
+                    <Wrench className="h-4 w-4 text-[#2563EB]" />
+                    <h4 className="text-sm font-semibold text-[#1E293B]">
                       Repair Notes ({liveSelectedTask.notes.length})
                     </h4>
                   </div>
 
                   <div className="space-y-2.5">
                     {liveSelectedTask.notes.length === 0 ? (
-                      <p className="text-xs text-[#71717A]">
+                      <p className="text-xs text-[#64748B]">
                         No technician notes added yet.
                       </p>
                     ) : (
                       liveSelectedTask.notes.map((n) => (
                         <div
                           key={n.id}
-                          className="rounded-lg border border-white/[0.09] bg-[#18181B] p-3 space-y-1"
+                          className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-1"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-[#FAFAFA]">
+                            <span className="font-semibold text-[#1E293B]">
                               {n.authorName}
                             </span>
-                            <span className="text-[#71717A]">
+                            <span className="text-[#64748B]">
                               {formatRelativeTime(n.createdAt)}
                             </span>
                           </div>
-                          <p className="text-xs text-[#A1A1AA]">{n.text}</p>
+                          <p className="text-xs text-[#64748B]">{n.text}</p>
                         </div>
                       ))
                     )}

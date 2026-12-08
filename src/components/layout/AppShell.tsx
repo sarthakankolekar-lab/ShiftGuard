@@ -5,7 +5,7 @@ import { BackendStatusBanner } from "@/components/shared/BackendStatusBanner";
 
 export function AppShell() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090B] text-[#FAFAFA] md:h-screen md:overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-[#F1F3F6] text-[#1E293B] md:h-screen md:overflow-hidden">
       <AppSidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         <AppHeader />

@@ -94,7 +94,7 @@ export function ShiftHandoverPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-sm text-[#A1A1AA]">
+        <p className="text-sm text-[#64748B]">
           Share what happened on your shift, safety lockout tags (LOTO), and problems still open.
         </p>
 
@@ -187,8 +187,8 @@ export function ShiftHandoverPage() {
                         onClick={() => toggleMachine(m.id)}
                         className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                           active
-                            ? "border-[#A855F7] bg-[#A855F7]/20 text-[#D8B4FE]"
-                            : "border-white/[0.12] bg-[#18181B] text-[#A1A1AA] hover:bg-[#202024] hover:text-[#FAFAFA]"
+                            ? "border-[#2563EB] bg-[#2563EB]/20 text-[#1D4ED8]"
+                            : "border-[#CBD5E1] bg-[#F8FAFC] text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]"
                         }`}
                       >
                         {m.code}
@@ -229,7 +229,7 @@ export function ShiftHandoverPage() {
       {handovers.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-            <p className="text-sm text-[#A1A1AA]">
+            <p className="text-sm text-[#64748B]">
               No shift handovers recorded yet.
             </p>
             <Button
@@ -297,13 +297,13 @@ export function ShiftHandoverPage() {
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <p className="text-sm leading-relaxed text-[#E4E4E7]">
+                <p className="text-sm leading-relaxed text-[#334155]">
                   {h.summary}
                 </p>
 
                 {flagged.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-[#A1A1AA]">
+                    <span className="text-xs font-medium text-[#64748B]">
                       Flagged Machines:
                     </span>
                     {flagged.map((m) => (
@@ -315,11 +315,11 @@ export function ShiftHandoverPage() {
                 )}
 
                 {h.unresolvedIssues.length > 0 && (
-                  <div className="rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3.5 space-y-1.5">
-                    <p className="text-xs font-semibold text-[#FBBF24]">
+                  <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3.5 space-y-1.5">
+                    <p className="text-xs font-semibold text-[#D97706]">
                       Problems Still Open ({h.unresolvedIssues.length})
                     </p>
-                    <ul className="list-disc space-y-1 pl-4 text-xs text-[#FDE68A]">
+                    <ul className="list-disc space-y-1 pl-4 text-xs text-[#92400E]">
                       {h.unresolvedIssues.map((issue, idx) => (
                         <li key={idx}>{issue}</li>
                       ))}
@@ -328,7 +328,7 @@ export function ShiftHandoverPage() {
                 )}
 
                 {h.safetyNotes && (
-                  <div className="flex items-center gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/10 px-3.5 py-2.5 text-xs text-[#F87171]">
+                  <div className="flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#DC2626]">
                     <ShieldAlert className="h-4 w-4 shrink-0" />
                     <span>
                       <strong className="font-semibold">Safety / LOTO:</strong>{" "}
@@ -338,7 +338,7 @@ export function ShiftHandoverPage() {
                 )}
 
                 {h.acknowledgedByName && (
-                  <p className="text-xs text-[#71717A]">
+                  <p className="text-xs text-[#64748B]">
                     Reviewed by {h.acknowledgedByName}
                     {h.acknowledgedAt
                       ? ` · ${formatRelativeTime(h.acknowledgedAt)}`

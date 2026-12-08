@@ -28,23 +28,23 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const TONE_DOTS: Record<string, string> = {
-  critical: "bg-[#EF4444] ring-[#EF4444]/20",
-  warning: "bg-[#F59E0B] ring-[#F59E0B]/20",
-  success: "bg-[#22C55E] ring-[#22C55E]/20",
-  info: "bg-[#A855F7] ring-[#A855F7]/20",
+  critical: "bg-[#DC2626] ring-[#FEE2E2]",
+  warning: "bg-[#D97706] ring-[#FEF3C7]",
+  success: "bg-[#16A34A] ring-[#DCFCE7]",
+  info: "bg-[#2563EB] ring-[#DBEAFE]",
 };
 
 export function ActivityTimeline({ events }: { events: ActivityEvent[] }) {
   if (events.length === 0) {
     return (
-      <p className="py-6 text-center text-sm text-[#71717A]">
+      <p className="py-6 text-center text-sm text-[#94A3B8]">
         No recent factory activity recorded.
       </p>
     );
   }
 
   return (
-    <div className="relative space-y-5 pl-6 before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-px before:bg-white/[0.09]">
+    <div className="relative space-y-5 pl-6 before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-px before:bg-[#E2E8F0]">
       {events.map((event) => {
         const Icon = ICONS[event.type] ?? Activity;
         const dotClass = TONE_DOTS[event.severity ?? "info"] ?? TONE_DOTS.info;
@@ -57,15 +57,15 @@ export function ActivityTimeline({ events }: { events: ActivityEvent[] }) {
             </span>
             <div className="flex flex-col gap-0.5">
               <div className="flex items-baseline justify-between gap-2">
-                <p className="text-sm font-medium text-[#FAFAFA]">
+                <p className="text-sm font-medium text-[#1E293B]">
                   {event.title}
                 </p>
-                <span className="shrink-0 text-xs text-[#71717A] tabular-nums">
+                <span className="shrink-0 text-xs text-[#94A3B8] tabular-nums">
                   {formatRelativeTime(event.timestamp)}
                 </span>
               </div>
-              <p className="text-xs text-[#A1A1AA]">{event.description}</p>
-              <p className="text-[11px] text-[#71717A]">By {event.actorName}</p>
+              <p className="text-xs text-[#64748B]">{event.description}</p>
+              <p className="text-[11px] text-[#94A3B8]">By {event.actorName}</p>
             </div>
           </div>
         );

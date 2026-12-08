@@ -69,13 +69,13 @@ export function FileUploadCard({
           e.preventDefault();
           handleSelect(e.dataTransfer.files);
         }}
-        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.15] bg-[#18181B] px-4 py-5 text-center transition-colors hover:border-[#A855F7] hover:bg-[#A855F7]/10"
+        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-5 text-center transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF]/60"
       >
-        <UploadCloud className="mb-2 h-6 w-6 text-[#A1A1AA]" />
-        <p className="text-sm font-medium text-[#FAFAFA]">
+        <UploadCloud className="mb-2 h-6 w-6 text-[#64748B]" />
+        <p className="text-sm font-medium text-[#1E293B]">
           Click to upload or drag & drop
         </p>
-        <p className="mt-0.5 text-xs text-[#A1A1AA]">
+        <p className="mt-0.5 text-xs text-[#64748B]">
           Images or PDFs up to 10 MB each (max {maxFiles} files)
         </p>
         <input
@@ -89,7 +89,7 @@ export function FileUploadCard({
       </div>
 
       {warning && (
-        <p className="text-xs text-[#FBBF24]">{warning}</p>
+        <p className="text-xs text-[#D97706]">{warning}</p>
       )}
 
       {files.length > 0 && (
@@ -97,18 +97,18 @@ export function FileUploadCard({
           {files.map((file) => (
             <li
               key={file.id}
-              className="flex items-center justify-between rounded-lg border border-white/[0.09] bg-[#18181B] px-3 py-2 text-xs"
+              className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs"
             >
               <div className="flex items-center gap-2.5 overflow-hidden">
                 {file.type.startsWith("image/") ? (
-                  <Paperclip className="h-4 w-4 shrink-0 text-[#A855F7]" />
+                  <Paperclip className="h-4 w-4 shrink-0 text-[#2563EB]" />
                 ) : (
-                  <FileText className="h-4 w-4 shrink-0 text-[#A1A1AA]" />
+                  <FileText className="h-4 w-4 shrink-0 text-[#64748B]" />
                 )}
-                <span className="truncate font-medium text-[#FAFAFA]">
+                <span className="truncate font-medium text-[#1E293B]">
                   {file.name}
                 </span>
-                <span className="shrink-0 text-[#71717A]">
+                <span className="shrink-0 text-[#94A3B8]">
                   ({formatBytes(file.size)})
                 </span>
               </div>
@@ -116,7 +116,7 @@ export function FileUploadCard({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 text-[#A1A1AA] hover:text-[#EF4444]"
+                className="h-7 w-7 text-[#64748B] hover:text-[#DC2626]"
                 onClick={() => removeFile(file.id)}
                 aria-label={`Remove ${file.name}`}
               >

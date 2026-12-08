@@ -145,7 +145,7 @@ export function BreakdownsPage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717A]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
             <Input
               placeholder="Search ticket, machine, fault..."
               value={query}
@@ -194,7 +194,7 @@ export function BreakdownsPage() {
               </DialogHeader>
               <form onSubmit={handleReport} className="space-y-4">
                 {formError && (
-                  <div className="rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-2.5 text-xs text-[#F87171]">
+                  <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-xs text-[#DC2626]">
                     {formError}
                   </div>
                 )}
@@ -306,7 +306,7 @@ export function BreakdownsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="px-5 py-3.5">Ticket</th>
                   <th className="px-5 py-3.5">Machine & Issue</th>
                   <th className="px-5 py-3.5">Urgency</th>
@@ -315,16 +315,16 @@ export function BreakdownsPage() {
                   <th className="px-5 py-3.5 text-right">Reported</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {filtered.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-12 text-center text-sm text-[#71717A]"
+                      className="px-5 py-12 text-center text-sm text-[#64748B]"
                     >
                       {breakdowns.length === 0 ? (
                         <div className="flex flex-col items-center gap-3">
-                          <p className="text-[#A1A1AA]">No breakdowns recorded yet.</p>
+                          <p className="text-[#64748B]">No breakdowns recorded yet.</p>
                           {canReport && machines.length > 0 && (
                             <Button
                               type="button"
@@ -346,14 +346,14 @@ export function BreakdownsPage() {
                     <tr
                       key={b.id}
                       onClick={() => setSelectedId(b.id)}
-                      className="cursor-pointer transition-colors hover:bg-[#18181B]"
+                      className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#A1A1AA]">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#64748B]">
                         {b.ticketNumber}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-semibold text-[#A855F7]">
+                          <span className="text-xs font-semibold text-[#2563EB]">
                             {b.machineCode}
                           </span>
                           {b.isRepeatedFault && (
@@ -363,10 +363,10 @@ export function BreakdownsPage() {
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-0.5 font-medium text-[#FAFAFA]">
+                        <p className="mt-0.5 font-medium text-[#1E293B]">
                           {b.title}
                         </p>
-                        <p className="text-xs text-[#A1A1AA]">
+                        <p className="text-xs text-[#64748B]">
                           {b.faultCategory} · Reported by {b.reportedByName}
                         </p>
                       </td>
@@ -376,12 +376,12 @@ export function BreakdownsPage() {
                       <td className="px-5 py-3.5">
                         <BreakdownStatusBadge status={b.status} />
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#A1A1AA]">
+                      <td className="px-5 py-3.5 text-xs text-[#64748B]">
                         {b.assignedTechnicianName ?? (
-                          <span className="text-[#71717A]">Unassigned</span>
+                          <span className="text-[#64748B]">Unassigned</span>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 text-right text-xs text-[#A1A1AA] tabular-nums">
+                      <td className="px-5 py-3.5 text-right text-xs text-[#64748B] tabular-nums">
                         {formatRelativeTime(b.reportedAt)}
                       </td>
                     </tr>
@@ -404,7 +404,7 @@ export function BreakdownsPage() {
             <div className="flex flex-col">
               <SheetHeader>
                 <div className="flex items-center gap-2 pr-6">
-                  <span className="font-mono text-xs font-bold text-[#A1A1AA]">
+                  <span className="font-mono text-xs font-bold text-[#64748B]">
                     {selected.ticketNumber}
                   </span>
                   <SeverityBadge severity={selected.severity} />
@@ -418,10 +418,10 @@ export function BreakdownsPage() {
 
               <div className="space-y-5 p-6">
                 {selected.isRepeatedFault && (
-                  <div className="flex items-start gap-2.5 rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3.5 text-xs text-[#FDE68A]">
+                  <div className="flex items-start gap-2.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-xs text-[#92400E]">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
                     <div>
-                      <p className="font-semibold text-[#FBBF24]">Repeated Problem Detected</p>
+                      <p className="font-semibold text-[#D97706]">Repeated Problem Detected</p>
                       <p className="mt-0.5">
                         This machine has had {selected.repeatCount30d} breakdowns within the configured window. Consider scheduling a repair check.
                       </p>
@@ -430,36 +430,36 @@ export function BreakdownsPage() {
                 )}
 
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                     Description
                   </p>
-                  <p className="rounded-lg border border-white/[0.09] bg-[#18181B] p-3.5 text-sm text-[#FAFAFA]">
+                  <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm text-[#1E293B]">
                     {selected.description || "No additional symptoms provided."}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <p className="text-[#71717A]">Problem Type</p>
-                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
+                    <p className="text-[#64748B]">Problem Type</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
                       {selected.faultCategory}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#71717A]">Reported By</p>
-                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
+                    <p className="text-[#64748B]">Reported By</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
                       {selected.reportedByName}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#71717A]">Downtime Logged</p>
-                    <p className="mt-0.5 font-medium text-[#FAFAFA] tabular-nums">
+                    <p className="text-[#64748B]">Downtime Logged</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B] tabular-nums">
                       {formatDurationMinutes(selected.downtimeMinutes)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#71717A]">Assigned Technician</p>
-                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
+                    <p className="text-[#64748B]">Assigned Technician</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
                       {selected.assignedTechnicianName ?? "Unassigned"}
                     </p>
                   </div>
@@ -467,14 +467,14 @@ export function BreakdownsPage() {
 
                 {selected.attachments.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                       Attachments ({selected.attachments.length})
                     </p>
                     <div className="space-y-1.5">
                       {selected.attachments.map((att) => (
                         <div
                           key={att.id}
-                          className="rounded-lg border border-white/[0.09] bg-[#18181B] px-3 py-2 text-xs text-[#FAFAFA]"
+                          className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#1E293B]"
                         >
                           {att.name}
                         </div>
@@ -484,7 +484,7 @@ export function BreakdownsPage() {
                 )}
 
                 {canManage && (
-                  <div className="space-y-3 border-t border-white/[0.09] pt-4">
+                  <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
                     <div className="space-y-1.5">
                       <Label>Assign / Update Status</Label>
                       <Select

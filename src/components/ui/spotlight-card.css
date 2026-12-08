@@ -2,9 +2,21 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 1rem;
-  background-color: var(--spotlight-card-surface, #111111);
-  box-shadow: var(--spotlight-card-shadow);
+  border-radius: 0.75rem;
+  background-color: var(--spotlight-card-surface, #ffffff);
+  box-shadow: var(--spotlight-card-shadow, 0 1px 2px 0 rgba(15, 23, 42, 0.04));
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spotlight-card:hover {
+  box-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card {
+    transition: none;
+  }
 }
 
 .spotlight-card__light,

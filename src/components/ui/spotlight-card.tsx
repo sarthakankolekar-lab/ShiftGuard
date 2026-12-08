@@ -12,11 +12,11 @@ const THEMES = {
   },
   light: {
     surface: "#ffffff",
-    border: "rgba(24, 24, 27, 0.1)",
-    shadow: "0 1px 2px rgba(24, 24, 27, 0.04)",
-    light: "#18181b",
-    fill: 0.28,
-    edge: 0.7,
+    border: "#e2e8f0",
+    shadow: "0 1px 2px 0 rgba(15, 23, 42, 0.04)",
+    light: "#2563eb",
+    fill: 0.45,
+    edge: 0.55,
   },
 };
 
@@ -63,7 +63,7 @@ export function SpotlightCard({
   children,
   className = "",
   style,
-  spotlightColor = "#ffffff",
+  spotlightColor,
   intensity = 0.15,
   spotlightSize = 240,
   softness = 0.7,
@@ -74,7 +74,7 @@ export function SpotlightCard({
   ambient = false,
   flare = true,
   grain = 0,
-  theme = "dark",
+  theme = "light",
   ...rest
 }: SpotlightCardProps) {
   const rootRef = useRef<HTMLDivElement>(null);

@@ -17,10 +17,10 @@ export function MachineStatusBadge({ status }: { status: MachineStatus }) {
     MachineStatus,
     { label: string; variant: "success" | "critical" | "warning" | "secondary"; dot: string }
   > = {
-    running: { label: "Working", variant: "success", dot: "bg-[#22C55E]" },
-    down: { label: "Stopped", variant: "critical", dot: "bg-[#EF4444]" },
-    maintenance: { label: "Being Repaired", variant: "warning", dot: "bg-[#F59E0B]" },
-    idle: { label: "Not in Use", variant: "secondary", dot: "bg-[#71717A]" },
+    running: { label: "Working", variant: "success", dot: "bg-[#16A34A]" },
+    down: { label: "Stopped", variant: "critical", dot: "bg-[#DC2626]" },
+    maintenance: { label: "Being Repaired", variant: "warning", dot: "bg-[#D97706]" },
+    idle: { label: "Not in Use", variant: "secondary", dot: "bg-[#94A3B8]" },
   };
   const cfg = map[status];
   return (

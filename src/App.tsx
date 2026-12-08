@@ -30,7 +30,7 @@ function RequireAuth({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-sm text-[#A1A1AA]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F1F3F6] text-sm text-[#64748B]">
         Loading ShiftGuard workspace...
       </div>
     );

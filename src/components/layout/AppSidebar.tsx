@@ -183,8 +183,8 @@ export function AppSidebar() {
               cn(
                 "group flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-[#20242C] text-white shadow-[inset_3px_0_0_0_#A855F7]"
-                  : "text-[#94A3B8] hover:bg-[#20242C]/70 hover:text-white"
+                  ? "bg-[#EFF6FF] text-[#1D4ED8] shadow-[inset_3px_0_0_0_#2563EB]"
+                  : "text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#1E293B]"
               )
             }
           >
@@ -194,8 +194,8 @@ export function AppSidebar() {
                   className={cn(
                     "h-4 w-4 shrink-0 transition-colors",
                     isActive
-                      ? "text-[#A855F7]"
-                      : "text-[#94A3B8] group-hover:text-white"
+                      ? "text-[#2563EB]"
+                      : "text-[#64748B] group-hover:text-[#1E293B]"
                   )}
                 />
                 <span className="flex-1 truncate">{item.label}</span>
@@ -204,8 +204,8 @@ export function AppSidebar() {
                     className={cn(
                       "ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
                       isActive
-                        ? "bg-[#A855F7]/20 text-[#E9D5FF]"
-                        : "bg-[#18181B] text-[#A1A1AA]"
+                        ? "bg-[#DBEAFE] text-[#1D4ED8]"
+                        : "bg-[#F1F5F9] text-[#475569]"
                     )}
                   >
                     {item.badgeCount}
@@ -239,7 +239,7 @@ export function AppSidebar() {
         aria-label={desktopOpen ? "Close navigation sidebar" : "Open navigation sidebar"}
         aria-expanded={desktopOpen}
         className={cn(
-          "fixed left-3 top-4 z-30 hidden items-center justify-center rounded-lg border border-white/[0.12] bg-[#18181B] p-2 text-[#A1A1AA] shadow-xs transition-colors hover:bg-[#202024] hover:text-[#FAFAFA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]",
+          "fixed left-3 top-4 z-30 hidden items-center justify-center rounded-lg border border-[#E2E8F0] bg-white p-2 text-[#64748B] shadow-xs transition-colors hover:bg-[#F8FAFC] hover:text-[#1E293B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
           isTouchDevice
             ? "md:flex"
             : "md:sr-only md:focus:not-sr-only md:focus:flex"
@@ -275,21 +275,21 @@ export function AppSidebar() {
         }}
         aria-hidden={!desktopOpen}
         className={cn(
-          "fixed bottom-0 left-0 top-0 z-40 hidden h-screen w-[248px] flex-col border-r border-white/[0.09] bg-[#0A0A0C] text-[#FAFAFA] shadow-[8px_0_24px_-12px_rgba(0,0,0,0.6)] md:flex",
+          "fixed bottom-0 left-0 top-0 z-40 hidden h-screen w-[248px] flex-col border-r border-[#E2E8F0] bg-white text-[#1E293B] shadow-[8px_0_24px_-12px_rgba(15,23,42,0.12)] md:flex",
           !desktopOpen && "pointer-events-none"
         )}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center border-b border-white/[0.09] px-3.5">
+        <div className="flex h-16 items-center border-b border-[#E2E8F0] px-3.5">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#A855F7] text-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white">
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold tracking-tight text-[#FAFAFA]">
+              <p className="truncate text-sm font-bold tracking-tight text-[#1E293B]">
                 ShiftGuard
               </p>
-              <p className="truncate text-[11px] text-[#71717A]">
+              <p className="truncate text-[11px] text-[#64748B]">
                 Machine Downtime
               </p>
             </div>
@@ -300,14 +300,14 @@ export function AppSidebar() {
         <div className="flex-1 overflow-y-auto py-4">{renderLinks(false)}</div>
 
         {/* Bottom Shift Indicator */}
-        <div className="border-t border-white/[0.09] p-3">
-          <div className="flex items-center gap-2 rounded-lg bg-[#18181B] px-2.5 py-2">
-            <ClipboardCheck className="h-4 w-4 shrink-0 text-[#A855F7]" />
+        <div className="border-t border-[#E2E8F0] p-3">
+          <div className="flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-2.5 py-2">
+            <ClipboardCheck className="h-4 w-4 shrink-0 text-[#2563EB]" />
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-[#FAFAFA]">
+              <p className="truncate text-xs font-medium text-[#1E293B]">
                 Factory Floor
               </p>
-              <p className="truncate text-[11px] text-[#A1A1AA]">
+              <p className="truncate text-[11px] text-[#64748B]">
                 {user.shift.split(" ")[0]} {user.shift.split(" ")[1]}
               </p>
             </div>
@@ -316,20 +316,20 @@ export function AppSidebar() {
       </motion.aside>
 
       {/* Mobile Top Bar & Tap Drawer (Left Slide-In) */}
-      <div className="flex h-14 items-center justify-between border-b border-white/[0.09] bg-[#0A0A0C] px-4 text-[#FAFAFA] md:hidden">
+      <div className="flex h-14 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 text-[#1E293B] md:hidden">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
-            className="rounded-lg p-1.5 text-[#CBD5E1] hover:bg-[#20242C] hover:text-white"
+            className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#A855F7] text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
             <ShieldCheck className="h-4 w-4" />
           </div>
-          <span className="text-sm font-bold text-white">ShiftGuard</span>
+          <span className="text-sm font-bold text-[#1E293B]">ShiftGuard</span>
         </div>
       </div>
 
@@ -339,23 +339,23 @@ export function AppSidebar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#0F172A]/60 md:hidden"
+            className="fixed inset-0 z-50 bg-[#0F172A]/40 backdrop-blur-[2px] md:hidden"
             onClick={() => setMobileOpen(false)}
           >
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
-              transition={{ duration: 0.24, ease: "easeOut" }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="flex h-full w-72 flex-col bg-[#111318] text-white shadow-xl"
+              className="flex h-full w-72 flex-col bg-white text-[#1E293B] shadow-xl"
             >
-              <div className="flex h-14 items-center justify-between border-b border-[#20242C] px-4">
+              <div className="flex h-14 items-center justify-between border-b border-[#E2E8F0] px-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#A855F7] text-white">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
                     <ShieldCheck className="h-4 w-4" />
                   </div>
-                  <span className="text-sm font-bold text-white">
+                  <span className="text-sm font-bold text-[#1E293B]">
                     ShiftGuard
                   </span>
                 </div>
@@ -363,7 +363,7 @@ export function AppSidebar() {
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#20242C] hover:text-white"
+                  className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]"
                 >
                   <X className="h-4 w-4" />
                 </button>

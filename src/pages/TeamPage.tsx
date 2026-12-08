@@ -93,7 +93,7 @@ export function TeamPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-sm text-[#A1A1AA]">
+        <p className="text-sm text-[#64748B]">
           Only invited staff can join. Supervisors set each person's role when creating an invite.
         </p>
 
@@ -113,7 +113,7 @@ export function TeamPage() {
             </DialogHeader>
             <form onSubmit={handleInvite} className="space-y-4">
               {error && (
-                <div className="flex items-start gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
+                <div className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
                 </div>
@@ -214,7 +214,7 @@ export function TeamPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="px-5 py-3">Member</th>
                   <th className="px-5 py-3">Role</th>
                   <th className="px-5 py-3">Department &amp; Shift</th>
@@ -222,15 +222,15 @@ export function TeamPage() {
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {users.length === 0 ? (
                   <tr>
                     <td
                       colSpan={5}
-                      className="px-5 py-10 text-center text-sm text-[#71717A]"
+                      className="px-5 py-10 text-center text-sm text-[#64748B]"
                     >
                       <div className="flex flex-col items-center gap-3">
-                        <p className="text-[#A1A1AA]">No employees added yet.</p>
+                        <p className="text-[#64748B]">No employees added yet.</p>
                         <Button
                           type="button"
                           size="sm"
@@ -246,15 +246,15 @@ export function TeamPage() {
                   users.map((member) => (
                     <tr key={member.uid}>
                       <td className="px-5 py-3.5">
-                        <p className="font-medium text-[#FAFAFA]">{member.name}</p>
-                        <p className="text-xs text-[#A1A1AA]">{member.email}</p>
+                        <p className="font-medium text-[#1E293B]">{member.name}</p>
+                        <p className="text-xs text-[#64748B]">{member.email}</p>
                       </td>
                       <td className="px-5 py-3.5">
                         <RoleBadge role={member.role} />
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#A1A1AA]">
+                      <td className="px-5 py-3.5 text-xs text-[#64748B]">
                         <p>{member.department}</p>
-                        <p className="text-[#71717A]">{member.shift}</p>
+                        <p className="text-[#64748B]">{member.shift}</p>
                       </td>
                       <td className="px-5 py-3.5">
                         <Badge
@@ -312,7 +312,7 @@ export function TeamPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="px-5 py-3">Invitee</th>
                   <th className="px-5 py-3">Assigned Role</th>
                   <th className="px-5 py-3">Invitation Code</th>
@@ -320,12 +320,12 @@ export function TeamPage() {
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {invitations.length === 0 ? (
                   <tr>
                     <td
                       colSpan={5}
-                      className="px-5 py-8 text-center text-sm text-[#71717A]"
+                      className="px-5 py-8 text-center text-sm text-[#64748B]"
                     >
                       No invitations found.
                     </td>
@@ -334,21 +334,21 @@ export function TeamPage() {
                   invitations.map((inv) => (
                     <tr key={inv.id}>
                       <td className="px-5 py-3.5">
-                        <p className="font-medium text-[#FAFAFA]">{inv.name}</p>
-                        <p className="text-xs text-[#A1A1AA]">{inv.email}</p>
+                        <p className="font-medium text-[#1E293B]">{inv.name}</p>
+                        <p className="text-xs text-[#64748B]">{inv.email}</p>
                       </td>
                       <td className="px-5 py-3.5">
                         <RoleBadge role={inv.role} />
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
-                          <code className="rounded border border-white/[0.1] bg-[#18181B] px-2 py-0.5 font-mono text-xs text-[#FAFAFA]">
+                          <code className="rounded border border-white/[0.1] bg-[#F8FAFC] px-2 py-0.5 font-mono text-xs text-[#1E293B]">
                             {inv.token}
                           </code>
                           <button
                             type="button"
                             onClick={() => copyToken(inv.id, inv.token)}
-                            className="rounded p-1 text-[#A1A1AA] hover:bg-[#202024] hover:text-[#FAFAFA]"
+                            className="rounded p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]"
                             aria-label="Copy invitation code"
                             title="Copy code"
                           >
@@ -389,7 +389,7 @@ export function TeamPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-[#F87171] hover:bg-[#EF4444]/15 hover:text-[#F87171]"
+                            className="text-[#DC2626] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
                             onClick={() =>
                               setConfirmAction({
                                 title: `Revoke invitation for ${inv.name}?`,

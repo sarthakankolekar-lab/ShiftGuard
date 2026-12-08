@@ -98,16 +98,16 @@ export function AcceptInvitePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#09090B] px-4 py-10 text-[#FAFAFA]">
+    <div className="flex min-h-screen flex-col justify-center bg-[#F1F3F6] px-4 py-10 text-[#1E293B]">
       <div className="mx-auto w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A855F7] text-white shadow-xs">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-xs">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#FAFAFA]">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#1E293B]">
             Join Your Factory Team
           </h1>
-          <p className="mt-1 text-sm text-[#A1A1AA]">
+          <p className="mt-1 text-sm text-[#64748B]">
             Your role is already set by your supervisor.
           </p>
         </div>
@@ -121,15 +121,15 @@ export function AcceptInvitePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {!isApiConfigured && (
-              <div className="rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3 text-xs text-[#FDE68A]">
-                Backend API (<code className="rounded bg-black/30 px-1 py-0.5">VITE_API_BASE_URL</code>) is not configured.
+              <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
+                Backend API (<code className="rounded bg-[#F1F5F9] px-1 py-0.5">VITE_API_BASE_URL</code>) is not configured.
               </div>
             )}
 
             <div className="space-y-1.5">
               <Label htmlFor="invite-token">Invitation Code</Label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717A]" />
+                <KeyRound className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
                 <Input
                   id="invite-token"
                   value={token}
@@ -139,37 +139,37 @@ export function AcceptInvitePage() {
                 />
               </div>
               {verifying && (
-                <p className="text-xs text-[#A1A1AA]">Verifying invitation...</p>
+                <p className="text-xs text-[#64748B]">Verifying invitation...</p>
               )}
             </div>
 
             {verifyError && (
-              <div className="flex items-start gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
+              <div className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{verifyError}</span>
               </div>
             )}
 
             {verifiedInvite && (
-              <div className="rounded-lg border border-[#22C55E]/30 bg-[#22C55E]/10 p-3.5 space-y-2">
+              <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-[#4ADE80]">
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
                     <CheckCircle2 className="h-4 w-4" />
                     Valid Invitation
                   </span>
                   <RoleBadge role={verifiedInvite.role} />
                 </div>
-                <div className="text-xs text-[#E4E4E7] space-y-0.5">
+                <div className="text-xs text-[#334155] space-y-0.5">
                   <p>
-                    <span className="text-[#A1A1AA]">Email:</span>{" "}
+                    <span className="text-[#64748B]">Email:</span>{" "}
                     {verifiedInvite.email}
                   </p>
                   <p>
-                    <span className="text-[#A1A1AA]">Department:</span>{" "}
+                    <span className="text-[#64748B]">Department:</span>{" "}
                     {verifiedInvite.department}
                   </p>
                   <p>
-                    <span className="text-[#A1A1AA]">Shift:</span>{" "}
+                    <span className="text-[#64748B]">Shift:</span>{" "}
                     {verifiedInvite.shift}
                   </p>
                 </div>
@@ -177,7 +177,7 @@ export function AcceptInvitePage() {
             )}
 
             {error && (
-              <div className="flex items-start gap-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
+              <div className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -233,7 +233,7 @@ export function AcceptInvitePage() {
             <div className="pt-2 text-center">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#1E293B]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to sign in

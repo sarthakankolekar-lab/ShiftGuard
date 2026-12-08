@@ -37,7 +37,7 @@ import {
 import { formatDurationMinutes, formatRelativeTime } from "@/lib/utils";
 
 const INTERACTIVE_ROW_CLASS =
-  "cursor-pointer rounded-xl border border-white/[0.09] bg-[#18181B]/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A855F7]/50 hover:bg-[#202024] active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]";
+  "cursor-pointer rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#93C5FD] hover:bg-[#F1F5F9] active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]";
 
 export function OverviewPage() {
   const { user } = useAuth();
@@ -79,8 +79,8 @@ export function OverviewPage() {
     return (
       <div className="space-y-6">
         <SpotlightCard
-          theme="dark"
-          spotlightColor="#ffffff"
+          theme="light"
+          spotlightColor="#2563EB"
           intensity={0.15}
           spotlightSize={240}
           softness={0.7}
@@ -95,13 +95,13 @@ export function OverviewPage() {
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-[#A1A1AA]">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#64748B]">
                 Operator · {user.department}
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-[#FAFAFA]">
+              <h2 className="mt-1 text-lg font-semibold text-[#1E293B]">
                 Hello, {user.name}
               </h2>
-              <p className="text-sm text-[#A1A1AA]">
+              <p className="text-sm text-[#64748B]">
                 Report a machine breakdown right away or leave an update for the next shift.
               </p>
             </div>
@@ -164,7 +164,7 @@ export function OverviewPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {myBreakdowns.length === 0 ? (
-                <p className="py-6 text-center text-sm text-[#71717A]">
+                <p className="py-6 text-center text-sm text-[#64748B]">
                   No breakdowns recorded yet.
                 </p>
               ) : (
@@ -184,15 +184,15 @@ export function OverviewPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-[#A855F7]">
+                        <span className="text-xs font-semibold text-[#2563EB]">
                           {b.machineCode}
                         </span>
-                        <span className="text-xs text-[#71717A]">·</span>
-                        <span className="text-xs text-[#A1A1AA]">
+                        <span className="text-xs text-[#64748B]">·</span>
+                        <span className="text-xs text-[#64748B]">
                           {formatRelativeTime(b.reportedAt)}
                         </span>
                       </div>
-                      <p className="truncate text-sm font-medium text-[#FAFAFA]">
+                      <p className="truncate text-sm font-medium text-[#1E293B]">
                         {b.title}
                       </p>
                     </div>
@@ -215,7 +215,7 @@ export function OverviewPage() {
             </CardHeader>
             <CardContent className="space-y-2.5">
               {machines.length === 0 ? (
-                <p className="py-6 text-center text-sm text-[#71717A]">
+                <p className="py-6 text-center text-sm text-[#64748B]">
                   No machines added yet.
                 </p>
               ) : (
@@ -234,10 +234,10 @@ export function OverviewPage() {
                     className={`flex items-center justify-between px-3.5 py-2.5 ${INTERACTIVE_ROW_CLASS}`}
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[#FAFAFA]">
+                      <p className="truncate text-sm font-medium text-[#1E293B]">
                         {m.code} — {m.name}
                       </p>
-                      <p className="text-xs text-[#A1A1AA]">{m.line}</p>
+                      <p className="text-xs text-[#64748B]">{m.line}</p>
                     </div>
                     <MachineStatusBadge status={m.status} />
                   </div>
@@ -318,7 +318,7 @@ export function OverviewPage() {
               {stats.myTasks.length === 0 ? (
                 <div className="flex flex-col items-center py-8 text-center">
                   <CheckCircle2 className="h-8 w-8 text-[#22C55E]" />
-                  <p className="mt-2 text-sm font-medium text-[#FAFAFA]">
+                  <p className="mt-2 text-sm font-medium text-[#1E293B]">
                     No pending repair tasks assigned
                   </p>
                 </div>
@@ -339,16 +339,16 @@ export function OverviewPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#A855F7]">
+                        <span className="font-mono text-xs font-semibold text-[#2563EB]">
                           {t.taskCode}
                         </span>
-                        <span className="text-xs font-medium text-[#A1A1AA]">
+                        <span className="text-xs font-medium text-[#64748B]">
                           {t.machineCode}
                         </span>
                         <PriorityBadge priority={t.priority} />
                       </div>
-                      <p className="text-sm font-medium text-[#FAFAFA]">{t.title}</p>
-                      <p className="text-xs text-[#A1A1AA]">
+                      <p className="text-sm font-medium text-[#1E293B]">{t.title}</p>
+                      <p className="text-xs text-[#64748B]">
                         Due {t.dueDate} · Est. {formatDurationMinutes(t.estimatedMinutes)}
                       </p>
                     </div>
@@ -377,17 +377,17 @@ export function OverviewPage() {
                       navigate("/handover");
                     }
                   }}
-                  className="cursor-pointer rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3.5 space-y-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F59E0B]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]"
+                  className="cursor-pointer rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3.5 space-y-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FCD34D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#FBBF24]">
+                    <span className="font-semibold text-[#D97706]">
                       {h.shiftName.split(" ")[0]} {h.shiftName.split(" ")[1]}
                     </span>
                     <span className="text-[#F59E0B]">
                       {formatRelativeTime(h.submittedAt)}
                     </span>
                   </div>
-                  <ul className="list-disc space-y-1 pl-4 text-xs text-[#FDE68A]">
+                  <ul className="list-disc space-y-1 pl-4 text-xs text-[#92400E]">
                     {h.unresolvedIssues.map((issue, idx) => (
                       <li key={idx}>{issue}</li>
                     ))}
@@ -505,36 +505,36 @@ export function OverviewPage() {
                 >
                   <defs>
                     <linearGradient id="downtimeGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#A855F7" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#A855F7" stopOpacity={0.01} />
+                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 11, fill: "#A1A1AA" }}
+                    tick={{ fontSize: 11, fill: "#64748B" }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: "#A1A1AA" }}
+                    tick={{ fontSize: 11, fill: "#64748B" }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <RechartsTooltip
                     contentStyle={{
-                      backgroundColor: "#18181B",
-                      borderColor: "rgba(255,255,255,0.12)",
+                      backgroundColor: "#FFFFFF",
+                      borderColor: "#E2E8F0",
                       borderRadius: "8px",
                       fontSize: "12px",
-                      color: "#FAFAFA",
+                      color: "#1E293B",
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="downtimeMins"
                     name="Downtime (mins)"
-                    stroke="#A855F7"
+                    stroke="#2563EB"
                     strokeWidth={2}
                     fill="url(#downtimeGrad)"
                   />
@@ -545,8 +545,8 @@ export function OverviewPage() {
         </Card>
 
         <SpotlightCard
-          theme="dark"
-          spotlightColor="#ffffff"
+          theme="light"
+          spotlightColor="#2563EB"
           intensity={0.15}
           spotlightSize={240}
           softness={0.7}
@@ -567,7 +567,7 @@ export function OverviewPage() {
           </CardHeader>
           <CardContent className="flex-1 space-y-3">
             {repeatMachines.length === 0 ? (
-              <p className="py-6 text-center text-sm text-[#71717A]">
+              <p className="py-6 text-center text-sm text-[#64748B]">
                 No repeated problems found.
               </p>
             ) : (
@@ -583,20 +583,20 @@ export function OverviewPage() {
                       navigate("/breakdowns?repeat=1");
                     }
                   }}
-                  className="cursor-pointer rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#EF4444]/60 hover:bg-[#EF4444]/15 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]"
+                  className="cursor-pointer rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FCA5A5] hover:bg-[#FEF2F2] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#F87171]">
+                    <span className="text-xs font-bold text-[#DC2626]">
                       {m.code}
                     </span>
                     <span className="text-xs font-semibold text-[#EF4444] tabular-nums">
                       {m.totalBreakdowns30d} stops · {formatDurationMinutes(m.totalDowntimeMins30d)}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-medium text-[#FAFAFA]">
+                  <p className="mt-1 text-sm font-medium text-[#1E293B]">
                     {m.name}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#A1A1AA]">{m.line}</p>
+                  <p className="mt-0.5 text-xs text-[#64748B]">{m.line}</p>
                 </div>
               ))
             )}
@@ -635,7 +635,7 @@ export function OverviewPage() {
           </CardHeader>
           <CardContent>
             {stats.openBreakdowns.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#71717A]">
+              <p className="py-8 text-center text-sm text-[#64748B]">
                 All reported breakdowns are fixed.
               </p>
             ) : (
@@ -656,18 +656,18 @@ export function OverviewPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#FAFAFA]">
+                        <span className="font-mono text-xs font-semibold text-[#1E293B]">
                           {b.ticketNumber}
                         </span>
-                        <span className="text-xs font-semibold text-[#A855F7]">
+                        <span className="text-xs font-semibold text-[#2563EB]">
                           {b.machineCode}
                         </span>
                         <SeverityBadge severity={b.severity} />
                       </div>
-                      <p className="truncate text-sm font-medium text-[#FAFAFA]">
+                      <p className="truncate text-sm font-medium text-[#1E293B]">
                         {b.title}
                       </p>
-                      <p className="text-xs text-[#A1A1AA]">
+                      <p className="text-xs text-[#64748B]">
                         Reported by {b.reportedByName} · {formatRelativeTime(b.reportedAt)}
                       </p>
                     </div>

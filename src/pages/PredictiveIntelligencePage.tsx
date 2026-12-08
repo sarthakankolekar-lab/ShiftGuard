@@ -132,7 +132,7 @@ export function PredictiveIntelligencePage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-sm text-[#A1A1AA]">
+        <p className="text-sm text-[#64748B]">
           Machine condition trends, risk rankings, and AI-generated inspection reports from Server 1 &amp; Server 2.
         </p>
         {selectedMachineId && (
@@ -148,7 +148,7 @@ export function PredictiveIntelligencePage() {
       </div>
 
       {reportError && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-3 text-xs text-[#F87171]">
+        <div className="flex items-start gap-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{reportError}</span>
         </div>
@@ -204,7 +204,7 @@ export function PredictiveIntelligencePage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="px-5 py-3.5">Machine</th>
                   <th className="px-5 py-3.5">Risk Classification</th>
                   <th className="px-5 py-3.5 text-right">Checklist Warnings</th>
@@ -213,17 +213,17 @@ export function PredictiveIntelligencePage() {
                   <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {predictiveOverview.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-12 text-center text-sm text-[#71717A]"
+                      className="px-5 py-12 text-center text-sm text-[#64748B]"
                     >
-                      <p className="font-medium text-[#A1A1AA]">
+                      <p className="font-medium text-[#64748B]">
                         Insufficient historical inspection data.
                       </p>
-                      <p className="mt-1 text-xs text-[#71717A]">
+                      <p className="mt-1 text-xs text-[#64748B]">
                         Historical machine inspection readings are required before reliable trend analysis and risk classification can be calculated.
                       </p>
                     </td>
@@ -236,30 +236,30 @@ export function PredictiveIntelligencePage() {
                         key={item.machineId}
                         onClick={() => setSelectedMachineId(item.machineId)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? "bg-[#202024]" : "hover:bg-[#18181B]"
+                          isSelected ? "bg-[#F1F5F9]" : "hover:bg-[#F8FAFC]"
                         }`}
                       >
                         <td className="px-5 py-3.5">
-                          <span className="font-mono text-xs font-semibold text-[#A855F7]">
+                          <span className="font-mono text-xs font-semibold text-[#2563EB]">
                             {item.machineCode}
                           </span>
-                          <p className="font-medium text-[#FAFAFA]">
+                          <p className="font-medium text-[#1E293B]">
                             {item.machineName}
                           </p>
-                          <p className="text-xs text-[#71717A]">
+                          <p className="text-xs text-[#64748B]">
                             {item.summaryNote}
                           </p>
                         </td>
                         <td className="px-5 py-3.5">
                           <RiskClassificationBadge risk={item.riskClassification} />
                         </td>
-                        <td className="px-5 py-3.5 text-right tabular-nums text-[#E4E4E7]">
+                        <td className="px-5 py-3.5 text-right tabular-nums text-[#334155]">
                           {item.checklistWarningsCount}
                         </td>
-                        <td className="px-5 py-3.5 text-right tabular-nums text-[#E4E4E7]">
+                        <td className="px-5 py-3.5 text-right tabular-nums text-[#334155]">
                           {item.repeatedAbnormalitiesCount}
                         </td>
-                        <td className="px-5 py-3.5 text-right tabular-nums text-[#A1A1AA]">
+                        <td className="px-5 py-3.5 text-right tabular-nums text-[#64748B]">
                           {item.breakdowns30d}
                         </td>
                         <td className="px-5 py-3.5 text-right">
@@ -315,7 +315,7 @@ export function PredictiveIntelligencePage() {
             </CardHeader>
             <CardContent>
               {trends.length === 0 ? (
-                <div className="flex h-[180px] items-center justify-center rounded-lg border border-dashed border-white/[0.09] text-xs text-[#71717A]">
+                <div className="flex h-[180px] items-center justify-center rounded-lg border border-dashed border-[#E2E8F0] text-xs text-[#64748B]">
                   {trendsError ?? "No trend points available yet."}
                 </div>
               ) : (
@@ -327,27 +327,27 @@ export function PredictiveIntelligencePage() {
                     >
                       <CartesianGrid
                         strokeDasharray="3 3"
-                        stroke="rgba(255,255,255,0.08)"
+                        stroke="#E2E8F0"
                         vertical={false}
                       />
                       <XAxis
                         dataKey="date"
-                        tick={{ fontSize: 10, fill: "#A1A1AA" }}
+                        tick={{ fontSize: 10, fill: "#64748B" }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <YAxis
-                        tick={{ fontSize: 10, fill: "#A1A1AA" }}
+                        tick={{ fontSize: 10, fill: "#64748B" }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#18181B",
-                          borderColor: "rgba(255,255,255,0.12)",
+                          backgroundColor: "#FFFFFF",
+                          borderColor: "#E2E8F0",
                           borderRadius: "8px",
                           fontSize: "12px",
-                          color: "#FAFAFA",
+                          color: "#1E293B",
                         }}
                       />
                       <Line
@@ -377,7 +377,7 @@ export function PredictiveIntelligencePage() {
         </CardHeader>
         <CardContent>
           {predictiveReports.length === 0 ? (
-            <p className="py-6 text-center text-sm text-[#71717A]">
+            <p className="py-6 text-center text-sm text-[#64748B]">
               No predictive reports generated yet.
             </p>
           ) : (
@@ -386,19 +386,19 @@ export function PredictiveIntelligencePage() {
                 <div
                   key={rep.id}
                   onClick={() => setActiveReport(rep)}
-                  className="flex cursor-pointer flex-col justify-between gap-3 rounded-xl border border-white/[0.09] bg-[#18181B] p-4 transition-colors hover:border-[#A855F7]/50 sm:flex-row sm:items-center"
+                  className="flex cursor-pointer flex-col justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 transition-colors hover:border-[#93C5FD] sm:flex-row sm:items-center"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#A855F7]">
+                      <span className="font-mono text-xs font-semibold text-[#2563EB]">
                         {rep.machineCode}
                       </span>
                       <RiskClassificationBadge risk={rep.riskClassification} />
                     </div>
-                    <p className="text-sm font-medium text-[#FAFAFA]">
+                    <p className="text-sm font-medium text-[#1E293B]">
                       {rep.machineName}
                     </p>
-                    <p className="text-xs text-[#71717A]">
+                    <p className="text-xs text-[#64748B]">
                       Generated {new Date(rep.generatedAt).toLocaleString()}
                     </p>
                   </div>
@@ -423,7 +423,7 @@ export function PredictiveIntelligencePage() {
               <DialogHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#A855F7]">
+                    <span className="font-mono text-xs font-bold text-[#2563EB]">
                       {activeReport.machineCode}
                     </span>
                     <RiskClassificationBadge
@@ -449,11 +449,11 @@ export function PredictiveIntelligencePage() {
               </DialogHeader>
 
               {activeReport.latestInspection && (
-                <div className="rounded-xl border border-white/[0.09] bg-[#18181B] p-4 text-xs space-y-1">
-                  <p className="font-semibold text-[#FAFAFA]">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs space-y-1">
+                  <p className="font-semibold text-[#1E293B]">
                     Latest Inspection Details
                   </p>
-                  <p className="text-[#A1A1AA]">
+                  <p className="text-[#64748B]">
                     Date: {activeReport.latestInspection.date} ·{" "}
                     {activeReport.latestInspection.shift} · Inspector:{" "}
                     {activeReport.latestInspection.inspectorName}
@@ -466,19 +466,19 @@ export function PredictiveIntelligencePage() {
 
               {activeReport.abnormalReadings.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                     Abnormal Readings
                   </h4>
                   <div className="space-y-1.5">
                     {activeReport.abnormalReadings.map((r, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-3 py-2 text-xs"
+                        className="flex items-center justify-between rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs"
                       >
-                        <span className="font-medium text-[#FAFAFA]">
+                        <span className="font-medium text-[#1E293B]">
                           {r.metric}: {r.value}
                         </span>
-                        <span className="text-[#FBBF24]">
+                        <span className="text-[#D97706]">
                           Threshold: {r.baselineOrThreshold}
                         </span>
                       </div>
@@ -489,23 +489,23 @@ export function PredictiveIntelligencePage() {
 
               {activeReport.checklistFindings.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                     Checklist Findings
                   </h4>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {activeReport.checklistFindings.map((f) => (
                       <div
                         key={f.key}
-                        className="rounded-lg border border-white/[0.09] bg-[#18181B] p-2.5 text-xs space-y-1"
+                        className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-xs space-y-1"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-medium text-[#FAFAFA]">
+                          <span className="font-medium text-[#1E293B]">
                             {f.label}
                           </span>
                           <ChecklistStatusBadge status={f.status} />
                         </div>
                         {f.notes && (
-                          <p className="text-[#A1A1AA]">{f.notes}</p>
+                          <p className="text-[#64748B]">{f.notes}</p>
                         )}
                       </div>
                     ))}
@@ -514,31 +514,31 @@ export function PredictiveIntelligencePage() {
               )}
 
               <div className="space-y-1.5">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   Historical Comparison
                 </h4>
-                <p className="text-sm text-[#E4E4E7]">
+                <p className="text-sm text-[#334155]">
                   {activeReport.historicalComparison}
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5 rounded-xl border border-white/[0.09] bg-[#18181B] p-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <div className="space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                     Possible Causes
                   </h4>
-                  <ul className="list-disc space-y-1 pl-4 text-xs text-[#E4E4E7]">
+                  <ul className="list-disc space-y-1 pl-4 text-xs text-[#334155]">
                     {activeReport.possibleCauses.map((c, idx) => (
                       <li key={idx}>{c}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="space-y-1.5 rounded-xl border border-white/[0.09] bg-[#18181B] p-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <div className="space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                     Recommended Maintenance Actions
                   </h4>
-                  <ul className="list-disc space-y-1 pl-4 text-xs text-[#E4E4E7]">
+                  <ul className="list-disc space-y-1 pl-4 text-xs text-[#334155]">
                     {activeReport.recommendedActions.map((a, idx) => (
                       <li key={idx}>{a}</li>
                     ))}
@@ -547,21 +547,21 @@ export function PredictiveIntelligencePage() {
               </div>
 
               <div className="space-y-1.5">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   AI-Generated Explanation
                 </h4>
-                <p className="rounded-xl border border-[#A855F7]/25 bg-[#A855F7]/10 p-4 text-sm leading-relaxed text-[#FAFAFA]">
+                <p className="rounded-xl border border-[#2563EB]/25 bg-[#EFF6FF] p-4 text-sm leading-relaxed text-[#1E293B]">
                   {activeReport.aiExplanation}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/[0.09] bg-[#18181B] p-3.5 text-xs text-[#A1A1AA] space-y-1">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs text-[#64748B] space-y-1">
                 <p>
-                  <strong className="text-[#FAFAFA]">Data Sufficiency:</strong>{" "}
+                  <strong className="text-[#1E293B]">Data Sufficiency:</strong>{" "}
                   {activeReport.dataSufficiencyNote}
                 </p>
                 <p>
-                  <strong className="text-[#FAFAFA]">Limitations:</strong>{" "}
+                  <strong className="text-[#1E293B]">Limitations:</strong>{" "}
                   {activeReport.predictionLimitations}
                 </p>
               </div>

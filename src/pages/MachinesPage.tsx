@@ -149,7 +149,7 @@ export function MachinesPage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#71717A]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
             <Input
               placeholder="Search machine code, name, line..."
               value={query}
@@ -188,7 +188,7 @@ export function MachinesPage() {
               </DialogHeader>
               <form onSubmit={handleAddMachine} className="space-y-4">
                 {formError && (
-                  <div className="rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/15 p-2.5 text-xs text-[#F87171]">
+                  <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-xs text-[#DC2626]">
                     {formError}
                   </div>
                 )}
@@ -287,7 +287,7 @@ export function MachinesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/[0.09] bg-[#18181B] text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   <th className="px-5 py-3.5">Code</th>
                   <th className="px-5 py-3.5">Machine & Line</th>
                   <th className="px-5 py-3.5">Status</th>
@@ -297,16 +297,16 @@ export function MachinesPage() {
                   <th className="px-5 py-3.5 text-right">Downtime (30d)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {filtered.length === 0 ? (
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-5 py-12 text-center text-sm text-[#71717A]"
+                      className="px-5 py-12 text-center text-sm text-[#64748B]"
                     >
                       {machines.length === 0 ? (
                         <div className="flex flex-col items-center gap-3">
-                          <p className="text-[#A1A1AA]">No machines added yet.</p>
+                          <p className="text-[#64748B]">No machines added yet.</p>
                           {isSupervisor && (
                             <Button
                               type="button"
@@ -328,14 +328,14 @@ export function MachinesPage() {
                     <tr
                       key={m.id}
                       onClick={() => setSelectedMachineId(m.id)}
-                      className="cursor-pointer transition-colors hover:bg-[#18181B]"
+                      className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#A855F7]">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#2563EB]">
                         {m.code}
                       </td>
                       <td className="px-5 py-3.5">
-                        <p className="font-medium text-[#FAFAFA]">{m.name}</p>
-                        <p className="text-xs text-[#A1A1AA]">{m.line}</p>
+                        <p className="font-medium text-[#1E293B]">{m.name}</p>
+                        <p className="text-xs text-[#64748B]">{m.line}</p>
                       </td>
                       <td className="px-5 py-3.5">
                         <MachineStatusBadge status={m.status} />
@@ -343,13 +343,13 @@ export function MachinesPage() {
                       <td className="px-5 py-3.5">
                         <CriticalityBadge level={m.criticality} />
                       </td>
-                      <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#FAFAFA]">
+                      <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#1E293B]">
                         {m.uptimePercent.toFixed(1)}%
                       </td>
-                      <td className="px-5 py-3.5 text-right tabular-nums text-[#A1A1AA]">
+                      <td className="px-5 py-3.5 text-right tabular-nums text-[#64748B]">
                         {m.totalBreakdowns30d}
                       </td>
-                      <td className="px-5 py-3.5 text-right tabular-nums text-[#A1A1AA]">
+                      <td className="px-5 py-3.5 text-right tabular-nums text-[#64748B]">
                         {formatDurationMinutes(m.totalDowntimeMins30d)}
                       </td>
                     </tr>
@@ -372,7 +372,7 @@ export function MachinesPage() {
             <div className="flex flex-col">
               <SheetHeader>
                 <div className="flex items-center gap-2 pr-6">
-                  <span className="font-mono text-xs font-bold text-[#A855F7]">
+                  <span className="font-mono text-xs font-bold text-[#2563EB]">
                     {selectedMachine.code}
                   </span>
                   <MachineStatusBadge status={selectedMachine.status} />
@@ -382,28 +382,28 @@ export function MachinesPage() {
               </SheetHeader>
 
               <div className="space-y-6 p-6">
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/[0.09] bg-[#18181B] p-4 text-xs">
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
                   <div>
-                    <p className="text-[#71717A]">Manufacturer</p>
-                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
+                    <p className="text-[#64748B]">Manufacturer</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
                       {selectedMachine.manufacturer}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#71717A]">Category</p>
-                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
+                    <p className="text-[#64748B]">Category</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
                       {selectedMachine.category}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#71717A]">Last Maintenance</p>
-                    <p className="mt-0.5 font-medium text-[#FAFAFA]">
+                    <p className="text-[#64748B]">Last Maintenance</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B]">
                       {selectedMachine.lastMaintenanceDate}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#71717A]">30d Uptime</p>
-                    <p className="mt-0.5 font-medium text-[#FAFAFA] tabular-nums">
+                    <p className="text-[#64748B]">30d Uptime</p>
+                    <p className="mt-0.5 font-medium text-[#1E293B] tabular-nums">
                       {selectedMachine.uptimePercent.toFixed(1)}%
                     </p>
                   </div>
@@ -427,7 +427,7 @@ export function MachinesPage() {
                     {editing && (
                       <form
                         onSubmit={handleSaveEdit}
-                        className="space-y-3 rounded-xl border border-white/[0.09] bg-[#18181B] p-4"
+                        className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4"
                       >
                         <div className="space-y-1">
                           <Label htmlFor="edit-name">Machine Name</Label>
@@ -502,11 +502,11 @@ export function MachinesPage() {
                 )}
 
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-[#FAFAFA]">
+                  <h4 className="text-sm font-semibold text-[#1E293B]">
                     Breakdown History ({machineHistory.length})
                   </h4>
                   {machineHistory.length === 0 ? (
-                    <p className="rounded-lg border border-dashed border-white/[0.12] p-4 text-center text-xs text-[#71717A]">
+                    <p className="rounded-lg border border-dashed border-[#CBD5E1] p-4 text-center text-xs text-[#64748B]">
                       No breakdowns recorded for this machine.
                     </p>
                   ) : (
@@ -514,18 +514,18 @@ export function MachinesPage() {
                       {machineHistory.map((b) => (
                         <div
                           key={b.id}
-                          className="rounded-lg border border-white/[0.09] bg-[#18181B] p-3.5 space-y-1.5"
+                          className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-xs font-semibold text-[#A1A1AA]">
+                            <span className="font-mono text-xs font-semibold text-[#64748B]">
                               {b.ticketNumber}
                             </span>
                             <BreakdownStatusBadge status={b.status} />
                           </div>
-                          <p className="text-sm font-medium text-[#FAFAFA]">
+                          <p className="text-sm font-medium text-[#1E293B]">
                             {b.title}
                           </p>
-                          <p className="text-xs text-[#A1A1AA]">
+                          <p className="text-xs text-[#64748B]">
                             {b.faultCategory} · {formatRelativeTime(b.reportedAt)} ·{" "}
                             {formatDurationMinutes(b.downtimeMinutes)} downtime
                           </p>

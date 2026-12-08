@@ -31,29 +31,29 @@ export function KpiCard({
   const isSecondary = variant === "charcoal";
 
   const toneStyles = {
-    default: "bg-[#A855F7]/15 text-[#A855F7]",
-    warning: "bg-[#F59E0B]/15 text-[#F59E0B]",
-    critical: "bg-[#EF4444]/15 text-[#EF4444]",
-    success: "bg-[#22C55E]/15 text-[#22C55E]",
+    default: "bg-[#EFF6FF] text-[#2563EB]",
+    warning: "bg-[#FFFBEB] text-[#D97706]",
+    critical: "bg-[#FEF2F2] text-[#DC2626]",
+    success: "bg-[#F0FDF4] text-[#16A34A]",
   };
 
   return (
     <SpotlightCard
-      theme="dark"
-      spotlightColor="#ffffff"
-      intensity={0.15}
-      spotlightSize={240}
-      softness={0.7}
+      theme="light"
+      spotlightColor="#2563EB"
+      intensity={0.14}
+      spotlightSize={220}
+      softness={0.75}
       shape="circle"
-      borderGlow={0.6}
+      borderGlow={0.45}
       proximity={80}
       smoothing={0.3}
       grain={0}
       ambient={false}
-      flare
+      flare={false}
       style={
         isSecondary
-          ? ({ "--spotlight-card-surface": "#18181B" } as React.CSSProperties)
+          ? ({ "--spotlight-card-surface": "#FFFFFF" } as React.CSSProperties)
           : undefined
       }
       role={onClick ? "button" : undefined}
@@ -72,15 +72,15 @@ export function KpiCard({
       className={cn(
         "p-5 transition-all duration-200",
         onClick &&
-          "cursor-pointer select-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]"
+          "cursor-pointer select-none hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(37,99,235,0.18)] active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F1F3F6] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       )}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wider text-[#A1A1AA]">
+          <p className="text-xs font-medium uppercase tracking-wider text-[#64748B]">
             {label}
           </p>
-          <div className="text-2xl font-bold tracking-tight text-[#FAFAFA]">
+          <div className="text-2xl font-bold tracking-tight text-[#0F172A]">
             <CountUp
               to={value}
               prefix={prefix}
@@ -90,7 +90,7 @@ export function KpiCard({
             />
           </div>
           {sublabel && (
-            <p className="text-xs text-[#71717A]">{sublabel}</p>
+            <p className="text-xs text-[#64748B]">{sublabel}</p>
           )}
         </div>
         <div
