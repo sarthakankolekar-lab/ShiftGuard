@@ -1,31 +1,33 @@
-# ShiftGuard — Factory Downtime Intelligence
+# ShiftGuard — Factory Downtime Intelligence & Predictive Maintenance
 
-ShiftGuard is a factory downtime and maintenance intelligence platform designed for small and medium manufacturing plants. It connects machine breakdown reporting, maintenance task tracking, repeated-fault detection, downtime analytics, and shift-to-shift handovers in a single-plant workspace.
+ShiftGuard is a factory downtime intelligence and predictive maintenance platform built for small and medium manufacturing plants. It connects breakdown reporting, maintenance task tracking, daily machine inspections, predictive trend analysis, and shift-to-shift handovers in a single-plant workspace.
 
 ---
 
 ## Problem Statement
 
-Small and medium manufacturing factories frequently track machine breakdowns on paper logs, spreadsheets, or informal chat groups. This leads to:
+Small and medium manufacturing factories frequently track machine breakdowns and daily inspections on paper logs, spreadsheets, or informal chat groups. This leads to:
 
-- Lost context between shift changes (unresolved faults and active LOTO tags).
-- Delayed maintenance dispatch and missing repair histories.
-- Repeated mechanical/electrical faults going unnoticed until catastrophic downtime occurs.
-- No clear visibility into which machines or fault categories drive the majority of unplanned downtime.
+- Lost context between shift changes (open problems and active LOTO tags).
+- Delayed maintenance dispatch and incomplete repair histories.
+- Repeated mechanical or thermal faults going unnoticed until unplanned stops occur.
+- No structured way to turn daily inspection readings into early maintenance warnings.
 
-ShiftGuard provides a structured, role-based operational system so operators, technicians, and supervisors work from a shared source of truth.
+ShiftGuard provides a role-based operational system connected to backend inspection and predictive intelligence services.
 
 ---
 
 ## Key Features
 
-- **Role-Based Dashboards**: Tailored views and permissions for Supervisors, Operators, and Maintenance Technicians.
-- **Machine Registry & History**: Track equipment status (`Running`, `Down`, `In Maintenance`, `Idle`), criticality, 30-day uptime, and per-machine breakdown history.
-- **Breakdown Reporting & Repeated Fault Detection**: Log floor breakdowns with severity, fault category, and file attachments (`<= 10 MB` images/PDFs). Automatically flags repeated faults exceeding configurable thresholds.
-- **Maintenance Work Orders**: Assign corrective or preventive tasks, track status (`Pending`, `In Progress`, `Awaiting Parts`, `Completed`), log parts consumed, and record timestamped repair notes.
-- **Shift-to-Shift Handover**: Structured shift summaries, unresolved issue checklists, flagged machines, and safety/LOTO callouts with supervisor/technician acknowledgment.
-- **Downtime Analytics**: 7/14/30-day unplanned downtime trend area chart, fault category distribution donut chart, machine downtime Pareto chart, and repeated-fault watchlist.
-- **Invitation-Only Access Control**: No public self-registration. Supervisors issue role-locked invitations that users accept to activate their accounts.
+- **Role-Based Dashboards**: Tailored views and permissions for Main Employee, Supervisor, Operator, and Maintenance Technician.
+- **Machines**: Register and edit factory machines, track status (`Working`, `Stopped`, `Being Repaired`, `Not in Use`), production impact, and breakdown history.
+- **Breakdowns**: Report machine breakdowns with severity, problem type, and file attachments, plus automatic repeated-problem detection.
+- **Repair Tasks**: Assign corrective/preventive tasks, update status (`Pending`, `Working On It`, `Waiting for Parts`, `Done`), log parts used, and add repair notes.
+- **Daily Inspections**: Record daily machine readings (`Temperature °C`, `Vibration mm/s`, `Pressure bar`, `RPM`, `Operating hours`) configurable per machine type, complete a 9-item physical inspection checklist, or upload Excel (`.xlsx`, `.xls`) / CSV (`.csv`) files for server-side validation and preview.
+- **Predictive Intelligence & AI Reports**: View machine health classifications (`Normal Condition`, `Abnormal Trend`, `Maintenance Warning`, `Critical Finding`, `Insufficient Historical Data`), sensor trends, and printable PDF AI-generated maintenance reports.
+- **Next Shift Update**: Log shift-end summaries, problems still open, flagged machines, and safety/LOTO notes with acknowledgment tracking.
+- **Downtime Reports**: Daily downtime trend area chart, problem type donut chart, machine Pareto chart, and repeated-problem watchlist.
+- **Invitation-Only Team Access**: No public self-registration. Only the Main Employee can invite team members and assign roles.
 
 ---
 
@@ -33,19 +35,24 @@ ShiftGuard provides a structured, role-based operational system so operators, te
 
 | Role | Capabilities |
 | :--- | :--- |
-| **Supervisor** | Factory-wide overview, register/manage machines, manage breakdowns, assign maintenance tasks, review handovers, view analytics, invite/disable team members, configure workspace settings. |
-| **Operator** | View floor machines, report breakdowns with attachments, track reported breakdown status, submit shift handover notes. |
-| **Maintenance Technician** | View assigned maintenance tasks, update repair status & parts used, add repair notes, inspect machine breakdown history, review/resolve handover issues. |
+| **Main Employee** | Full plant access plus exclusive permission to invite employees, assign roles, revoke invitations, and enable/disable team accounts. |
+| **Supervisor** | Factory-wide dashboard, register/edit machines, manage breakdowns, assign repair tasks, review shift updates, view downtime reports and predictive intelligence, update workspace settings. |
+| **Operator** | View machines, report breakdowns with attachments, submit daily inspections, submit shift updates. |
+| **Maintenance Technician** | View assigned repair tasks, update repair status & parts used, add repair notes, submit daily inspections, view predictive intelligence, review open shift updates. |
 
 ---
 
 ## Technology Stack
 
 - **Frontend**: React 18, TypeScript, Vite 6
-- **Styling & UI**: Tailwind CSS v4, Radix UI primitives, Lucide React, Framer Motion
-- **Data Visualization**: Recharts (Area, Donut, and Pareto Composed charts)
+- **Styling & UI**: Tailwind CSS v4, Radix UI primitives, Lucide React, Framer Motion, GSAP
+- **Data Visualization**: Recharts (Area, Line, Donut, and Pareto Composed charts)
 - **Routing**: React Router v7
-- **Planned Backend**: Firebase Authentication, Cloud Firestore, Firebase Storage, Firestore/Storage Security Rules, and Firebase Cloud Functions (`cloud-functions/index.ts`)
+- **Authentication**: Firebase Authentication (Email/Password identity verification only; ID token sent via `Authorization: Bearer <Firebase_ID_Token>`)
+- **Database**: Neon PostgreSQL (managed by Server 1)
+- **Backend Architecture**: Two Python FastAPI services hosted on Render:
+  - **Server 1 (Inspection Analysis & Core API)**: Verifies Firebase ID tokens via Firebase Admin SDK, enforces role permissions from Neon PostgreSQL, handles CRUD, inspection submissions, Excel/CSV parsing, and communicates privately with Server 2.
+  - **Server 2 (Predictive Intelligence API)**: Analyses historical machine readings, detects abnormal trends, calculates risk classifications, and generates AI explanations via Gemini API.
 
 ---
 
@@ -53,46 +60,43 @@ ShiftGuard provides a structured, role-based operational system so operators, te
 
 ```text
 ShiftGuard/
-├── cloud-functions/
-│   └── index.ts              # Reference Cloud Functions for invite verification & role-locked signup
 ├── public/
-│   └── _redirects            # Netlify SPA fallback
+│   └── _redirects                  # Netlify SPA fallback
 ├── src/
 │   ├── components/
-│   │   ├── layout/           # AppShell, AppSidebar, AppHeader
-│   │   ├── shared/           # KpiCard, StatusBadge, ActivityTimeline, FileUploadCard
-│   │   └── ui/               # Accessible Radix + Tailwind UI primitives
+│   │   ├── layout/                 # AppShell, AppSidebar, AppHeader
+│   │   ├── shared/                 # KpiCard, StatusBadge, BackendStatusBanner, ActivityTimeline, FileUploadCard
+│   │   └── ui/                     # Accessible Radix + Tailwind primitives, SpotlightCard, AnimatedContent, CustomCursor
 │   ├── context/
-│   │   ├── AuthContext.tsx   # Firebase Auth + guarded Local Demo session
-│   │   └── DataContext.tsx   # Firestore real-time sync + Local Demo persistence
-│   ├── data/
-│   │   └── demoData.ts       # Temporary demo dataset (used only in Local Demo Mode)
+│   │   ├── AuthContext.tsx         # Bearer-token / cookie session auth against Server 1
+│   │   └── DataContext.tsx         # REST API state & mutations against Server 1
 │   ├── lib/
-│   │   └── utils.ts          # Classname & duration/time formatting helpers
+│   │   └── utils.ts                # Classname & duration/time formatting helpers
 │   ├── pages/
-│   │   ├── auth/             # LoginPage, AcceptInvitePage, ForgotPasswordPage
+│   │   ├── auth/                   # LoginPage, AcceptInvitePage, ForgotPasswordPage
 │   │   ├── OverviewPage.tsx
 │   │   ├── MachinesPage.tsx
 │   │   ├── BreakdownsPage.tsx
 │   │   ├── MaintenancePage.tsx
+│   │   ├── DailyInspectionsPage.tsx
+│   │   ├── PredictiveIntelligencePage.tsx
 │   │   ├── ShiftHandoverPage.tsx
 │   │   ├── AnalyticsPage.tsx
 │   │   ├── TeamPage.tsx
 │   │   └── SettingsPage.tsx
 │   ├── services/
-│   │   └── firebase.ts       # Firebase Web SDK initialization from VITE_FIREBASE_* env vars
+│   │   └── api.ts                  # Typed FastAPI client (VITE_API_BASE_URL)
 │   ├── types/
-│   │   └── index.ts          # Domain TypeScript interfaces
+│   │   └── index.ts                # Domain TypeScript interfaces
 │   ├── App.tsx
 │   ├── index.css
 │   └── main.tsx
 ├── .env.example
 ├── .gitignore
-├── firestore.rules
-├── storage.rules
 ├── package.json
+├── TEST_CASES.md
 ├── tsconfig.json
-├── vercel.json               # Vercel SPA fallback
+├── vercel.json                     # Vercel SPA fallback
 └── vite.config.ts
 ```
 
@@ -104,10 +108,14 @@ ShiftGuard/
 # 1. Install dependencies
 npm install
 
-# 2. Start the development server
+# 2. Configure environment variables
+cp .env.example .env.local
+# Set VITE_API_BASE_URL to your Server 1 URL
+
+# 3. Start the development server
 npm run dev
 
-# 3. Typecheck and create a production build
+# 4. Typecheck and create a production build
 npm run build
 ```
 
@@ -115,56 +123,28 @@ npm run build
 
 ## Environment Configuration
 
-Copy `.env.example` to `.env.local` and populate your Firebase Web App credentials:
-
 ```env
-VITE_FIREBASE_API_KEY=your-api-key
-VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
-VITE_FIREBASE_APP_ID=your-app-id
-VITE_ENABLE_DEMO_MODE=false
+VITE_API_BASE_URL=https://your-server-1-service.onrender.com
+
+# Firebase Web App Configuration (Authentication Only)
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_APP_ID=
 ```
 
-> **Note**: Firebase Web SDK `VITE_FIREBASE_*` keys are public client identifiers, not secret admin credentials. Never place Firebase Admin SDK service-account JSON files or private keys in this repository.
+- The frontend communicates **only** with Server 1 (`VITE_API_BASE_URL`).
+- **Never** place `GEMINI_API_KEY` or Server 2 private credentials in frontend environment variables. Those must remain strictly on the backend Render services.
 
 ---
 
-## Firebase Setup Instructions
+## Security & Data Integrity Notes
 
-1. Create a Firebase project and enable **Authentication** (Email/Password provider), **Cloud Firestore**, and **Firebase Storage**.
-2. Deploy the included security rules:
-   ```bash
-   firebase deploy --only firestore:rules,storage
-   ```
-3. Deploy the Cloud Functions in `cloud-functions/index.ts` (`verifyInvitation` and `acceptInvitation`) so invitation token lookup and user account creation execute server-side with locked roles.
-4. Create the initial Supervisor user in Firebase Auth and add their corresponding `users/{uid}` document (`role: "supervisor"`, `status: "active"`) in Firestore.
-5. Add your Firebase Web App config to `.env.local` and restart the dev server.
+- **Real Data Only**: ShiftGuard contains no hardcoded factory records, no `localStorage` mock database, and no demo login bypasses. When `VITE_API_BASE_URL` is not configured or unreachable, the UI displays an honest pending-integration / connection-error state.
+- **Role Enforcement**: Frontend route guards restrict UI views, and Server 1 must enforce role-based authorization on all API endpoints (especially restricting `/api/team/*` to `main_employee`).
 
 ---
 
-## Demo Mode Explanation
+## Manual Testing
 
-When `VITE_FIREBASE_*` environment variables are not configured during local development (`npm run dev`), ShiftGuard runs in **Local Demo Mode**:
-
-- A `Local Demo Mode` badge is displayed in the header and login screen.
-- Temporary sample factory data (`src/data/demoData.ts`) is stored in browser `localStorage` so workflows can be tested interactively without a backend.
-- Quick role-preview buttons on the login screen allow switching between Supervisor, Operator, and Maintenance Technician.
-- **Important**: Local Demo Mode is a single-browser simulation, not a multi-user database. In production builds (`npm run build`), demo mode is disabled unless `VITE_ENABLE_DEMO_MODE=true` is explicitly set.
-
----
-
-## Security Notes
-
-- **Server-Side Role Enforcement**: `firestore.rules` verifies active user status and role on every read/write, prevents users from modifying their own `role` or `status`, and blocks client-side user document creation (`allow create: if false`).
-- **Invitation Integrity**: Invitation creation/revocation is restricted to Supervisors. Account creation and token consumption are designed to run inside a Firestore transaction in `cloud-functions/index.ts` so tokens cannot be reused, forged, or accepted after expiration/revocation.
-- **Storage Controls**: `storage.rules` enforces authentication, a `10 MB` file size limit, and `image/*` or `application/pdf` content types.
-
----
-
-## Known Limitations
-
-- Live multi-user authentication, email invitation delivery, and cloud persistence require connecting a Firebase project and deploying `firestore.rules`, `storage.rules`, and the Cloud Functions in `cloud-functions/index.ts`.
-- Without Firebase credentials, data persists only in the local browser via `localStorage`.
-- Automated email sending for invitations is not bundled; Supervisors share the generated invitation code or `/accept-invite?token=...` link directly, or can hook an email provider into the Cloud Function.
+See [`TEST_CASES.md`](TEST_CASES.md) for practical end-to-end manual test cases covering authentication, role permissions, machines, breakdowns, maintenance, daily inspections, Excel/CSV upload, predictive intelligence, analytics, shift handovers, and error handling.

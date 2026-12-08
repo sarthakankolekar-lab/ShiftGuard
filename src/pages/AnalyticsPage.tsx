@@ -114,6 +114,20 @@ export function AnalyticsPage() {
         </Select>
       </div>
 
+      {machines.length === 0 && breakdowns.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center">
+            <p className="text-sm font-medium text-[#FAFAFA]">
+              No analytics available yet.
+            </p>
+            <p className="mt-1 text-xs text-[#A1A1AA]">
+              Downtime trends, fault distributions, and machine Pareto rankings will appear after real machine and breakdown records are entered.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+      <>
+
       {/* Area Chart + Donut Chart */}
       <AnimatedContent
         trigger="mount"
@@ -424,6 +438,8 @@ export function AnalyticsPage() {
           </div>
         </CardContent>
       </Card>
+      </>
+      )}
     </div>
   );
 }

@@ -1,0 +1,66 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Environment variables & private credentials (keep .env.example)
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+backend/secrets/
+credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
+.secrets*
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE & Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Firebase local cache & emulators
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Python & Backend artifacts
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite3
+
+backend/secrets

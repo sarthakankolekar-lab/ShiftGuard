@@ -227,9 +227,19 @@ export function TeamPage() {
                   <tr>
                     <td
                       colSpan={5}
-                      className="px-5 py-8 text-center text-sm text-[#71717A]"
+                      className="px-5 py-10 text-center text-sm text-[#71717A]"
                     >
-                      No team members loaded from backend yet.
+                      <div className="flex flex-col items-center gap-3">
+                        <p className="text-[#A1A1AA]">No employees added yet.</p>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => setInviteOpen(true)}
+                        >
+                          <MailPlus className="h-4 w-4" />
+                          Invite Team Member
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ) : (

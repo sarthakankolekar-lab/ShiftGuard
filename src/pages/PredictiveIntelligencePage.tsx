@@ -218,9 +218,14 @@ export function PredictiveIntelligencePage() {
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-10 text-center text-sm text-[#71717A]"
+                      className="px-5 py-12 text-center text-sm text-[#71717A]"
                     >
-                      No predictive health summaries available yet. Submit daily inspections once Server 1 &amp; Server 2 are connected.
+                      <p className="font-medium text-[#A1A1AA]">
+                        Insufficient historical inspection data.
+                      </p>
+                      <p className="mt-1 text-xs text-[#71717A]">
+                        Historical machine inspection readings are required before reliable trend analysis and risk classification can be calculated.
+                      </p>
                     </td>
                   </tr>
                 ) : (

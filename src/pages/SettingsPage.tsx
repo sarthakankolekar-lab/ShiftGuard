@@ -171,26 +171,26 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Server 1 FastAPI Backend Status */}
+      {/* Backend & Auth Connection Status */}
       <Card>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-2.5">
             <Server className="h-5 w-5 text-[#A855F7]" />
             <div>
-              <CardTitle>Backend API Connection (Server 1)</CardTitle>
+              <CardTitle>Authentication &amp; Backend Connection</CardTitle>
               <CardDescription>
-                Inspection Analysis API hosted on Render (communicates privately with Server 2)
+                Firebase Authentication (identity only) + Render Server 1 (Neon PostgreSQL)
               </CardDescription>
             </div>
           </div>
           <Badge variant={isApiConfigured ? "success" : "warning"}>
-            {isApiConfigured ? "Configured" : "Pending Configuration"}
+            {isApiConfigured ? "Server 1 Configured" : "Pending Configuration"}
           </Badge>
         </CardHeader>
         <CardContent className="space-y-2 text-xs text-[#A1A1AA]">
           {isApiConfigured ? (
             <p>
-              Connected endpoint:{" "}
+              Server 1 endpoint:{" "}
               <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">
                 {API_BASE_URL}
               </code>
@@ -201,7 +201,7 @@ export function SettingsPage() {
               <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">
                 VITE_API_BASE_URL
               </code>{" "}
-              in <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">.env.local</code> to connect to Server 1.
+              and <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">VITE_FIREBASE_*</code> in <code className="rounded bg-[#18181B] px-1.5 py-0.5 text-[#FAFAFA]">.env.local</code>.
             </p>
           )}
         </CardContent>

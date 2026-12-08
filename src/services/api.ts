@@ -1,3 +1,4 @@
+import { getFirebaseIdToken } from "@/services/firebaseAuth";
 import type {
   ActivityEvent,
   BreakdownReport,
@@ -19,28 +20,6 @@ const rawBase = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
 export const API_BASE_URL = rawBase.replace(/\/+$/, "");
 export const isApiConfigured = API_BASE_URL.length > 0;
 
-const AUTH_TOKEN_KEY = "shiftguard_auth_token";
-
-export function getStoredAuthToken(): string | null {
-  try {
-    return sessionStorage.getItem(AUTH_TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function setStoredAuthToken(token: string | null) {
-  try {
-    if (token) {
-      sessionStorage.setItem(AUTH_TOKEN_KEY, token);
-    } else {
-      sessionStorage.removeItem(AUTH_TOKEN_KEY);
-    }
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status = 0) {
@@ -52,21 +31,22 @@ export class ApiError extends Error {
 
 async function request<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  overrideBearerToken?: string
 ): Promise<T> {
   if (!isApiConfigured) {
     throw new ApiError(
-      "Inspection Analysis API (VITE_API_BASE_URL) is not configured yet.",
+      "Render Server 1 API (VITE_API_BASE_URL) is not configured yet.",
       503
     );
   }
 
-  const token = getStoredAuthToken();
+  const firebaseToken = overrideBearerToken ?? (await getFirebaseIdToken());
   const isFormData = options.body instanceof FormData;
 
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(firebaseToken ? { Authorization: `Bearer ${firebaseToken}` } : {}),
     ...((options.headers as Record<string, string>) ?? {}),
   };
 
@@ -75,11 +55,10 @@ async function request<T>(
     res = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers,
-      credentials: "include",
     });
   } catch {
     throw new ApiError(
-      "Unable to reach the ShiftGuard backend service. Verify VITE_API_BASE_URL and server status.",
+      "Unable to reach Render Server 1. Verify VITE_API_BASE_URL and server status.",
       0
     );
   }
@@ -102,22 +81,9 @@ async function request<T>(
 }
 
 export const api = {
-  // --- Auth & Invitations ---
-  login: (email: string, password: string) =>
-    request<{ accessToken: string; user: UserProfile }>("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    }),
-
-  me: () => request<UserProfile>("/api/auth/me"),
-
-  logout: () => request<void>("/api/auth/logout", { method: "POST" }),
-
-  requestPasswordReset: (email: string) =>
-    request<{ message: string }>("/api/auth/forgot-password", {
-      method: "POST",
-      body: JSON.stringify({ email }),
-    }),
+  // --- Auth & Invitations (Server 1 verifies Firebase ID Token) ---
+  me: (idToken?: string) =>
+    request<UserProfile>("/api/auth/me", {}, idToken),
 
   verifyInvitation: (token: string) =>
     request<{
@@ -128,17 +94,17 @@ export const api = {
       shift: UserProfile["shift"];
     }>(`/api/auth/invitations/verify?token=${encodeURIComponent(token)}`),
 
-  acceptInvitation: (payload: {
-    token: string;
-    name: string;
-    password: string;
-  }) =>
-    request<{ accessToken: string; user: UserProfile }>(
+  acceptInvitation: (
+    payload: { token: string; name: string },
+    idToken: string
+  ) =>
+    request<UserProfile>(
       "/api/auth/invitations/accept",
       {
         method: "POST",
         body: JSON.stringify(payload),
-      }
+      },
+      idToken
     ),
 
   // --- Machines ---
@@ -265,7 +231,7 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
 
-  // --- Team & Invitations ---
+  // --- Team & Invitations (Main Employee only) ---
   getTeamMembers: () => request<UserProfile[]>("/api/team/members"),
   updateTeamMemberStatus: (uid: string, status: UserProfile["status"]) =>
     request<UserProfile>(`/api/team/members/${encodeURIComponent(uid)}`, {

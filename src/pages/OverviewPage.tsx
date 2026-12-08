@@ -163,37 +163,43 @@ export function OverviewPage() {
               </Button>
             </CardHeader>
             <CardContent className="space-y-3">
-              {myBreakdowns.slice(0, 4).map((b) => (
-                <div
-                  key={b.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => navigate("/breakdowns?status=active")}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      navigate("/breakdowns?status=active");
-                    }
-                  }}
-                  className={`flex items-start justify-between gap-3 p-3.5 ${INTERACTIVE_ROW_CLASS}`}
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-[#A855F7]">
-                        {b.machineCode}
-                      </span>
-                      <span className="text-xs text-[#71717A]">·</span>
-                      <span className="text-xs text-[#A1A1AA]">
-                        {formatRelativeTime(b.reportedAt)}
-                      </span>
+              {myBreakdowns.length === 0 ? (
+                <p className="py-6 text-center text-sm text-[#71717A]">
+                  No breakdowns recorded yet.
+                </p>
+              ) : (
+                myBreakdowns.slice(0, 4).map((b) => (
+                  <div
+                    key={b.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => navigate("/breakdowns?status=active")}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        navigate("/breakdowns?status=active");
+                      }
+                    }}
+                    className={`flex items-start justify-between gap-3 p-3.5 ${INTERACTIVE_ROW_CLASS}`}
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-[#A855F7]">
+                          {b.machineCode}
+                        </span>
+                        <span className="text-xs text-[#71717A]">·</span>
+                        <span className="text-xs text-[#A1A1AA]">
+                          {formatRelativeTime(b.reportedAt)}
+                        </span>
+                      </div>
+                      <p className="truncate text-sm font-medium text-[#FAFAFA]">
+                        {b.title}
+                      </p>
                     </div>
-                    <p className="truncate text-sm font-medium text-[#FAFAFA]">
-                      {b.title}
-                    </p>
+                    <BreakdownStatusBadge status={b.status} />
                   </div>
-                  <BreakdownStatusBadge status={b.status} />
-                </div>
-              ))}
+                ))
+              )}
             </CardContent>
           </Card>
 
@@ -208,29 +214,35 @@ export function OverviewPage() {
               </Button>
             </CardHeader>
             <CardContent className="space-y-2.5">
-              {machines.slice(0, 5).map((m) => (
-                <div
-                  key={m.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => navigate("/machines")}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      navigate("/machines");
-                    }
-                  }}
-                  className={`flex items-center justify-between px-3.5 py-2.5 ${INTERACTIVE_ROW_CLASS}`}
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[#FAFAFA]">
-                      {m.code} — {m.name}
-                    </p>
-                    <p className="text-xs text-[#A1A1AA]">{m.line}</p>
+              {machines.length === 0 ? (
+                <p className="py-6 text-center text-sm text-[#71717A]">
+                  No machines added yet.
+                </p>
+              ) : (
+                machines.slice(0, 5).map((m) => (
+                  <div
+                    key={m.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => navigate("/machines")}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        navigate("/machines");
+                      }
+                    }}
+                    className={`flex items-center justify-between px-3.5 py-2.5 ${INTERACTIVE_ROW_CLASS}`}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-[#FAFAFA]">
+                        {m.code} — {m.name}
+                      </p>
+                      <p className="text-xs text-[#A1A1AA]">{m.line}</p>
+                    </div>
+                    <MachineStatusBadge status={m.status} />
                   </div>
-                  <MachineStatusBadge status={m.status} />
-                </div>
-              ))}
+                ))
+              )}
             </CardContent>
           </Card>
         </div>

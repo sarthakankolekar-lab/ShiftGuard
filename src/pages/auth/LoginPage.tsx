@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function LoginPage() {
-  const { signIn, isApiConfigured, authError } = useAuth();
+  const { signIn, isFirebaseAuthConfigured, isApiConfigured, authError } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -55,12 +55,21 @@ export function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            {!isApiConfigured && (
+            {(!isFirebaseAuthConfigured || !isApiConfigured) && (
               <div className="flex items-start gap-2.5 rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3 text-xs text-[#FDE68A]">
                 <ServerOff className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
-                <span>
-                  Backend API (<code className="rounded bg-black/30 px-1 py-0.5">VITE_API_BASE_URL</code>) is not configured. Authentication requires Server 1 to be connected.
-                </span>
+                <div className="space-y-1">
+                  {!isFirebaseAuthConfigured && (
+                    <p>
+                      Firebase Authentication (<code className="rounded bg-black/30 px-1 py-0.5">VITE_FIREBASE_*</code>) is not configured.
+                    </p>
+                  )}
+                  {!isApiConfigured && (
+                    <p>
+                      Render Server 1 (<code className="rounded bg-black/30 px-1 py-0.5">VITE_API_BASE_URL</code>) is not configured to verify employee roles.
+                    </p>
+                  )}
+                </div>
               </div>
             )}
 
@@ -121,7 +130,7 @@ export function LoginPage() {
             </form>
 
             <div className="border-t border-white/[0.09] pt-4 text-center text-xs text-[#A1A1AA]">
-              Have an invitation code from your supervisor?{" "}
+              Have an invitation code from your Main Employee?{" "}
               <Link
                 to="/accept-invite"
                 className="font-medium text-[#A855F7] hover:underline"

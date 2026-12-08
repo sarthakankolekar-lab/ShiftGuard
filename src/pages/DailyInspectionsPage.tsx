@@ -88,18 +88,7 @@ function downloadCsvTemplate() {
     "operatingHours",
     "observations",
   ];
-  const sampleRow = [
-    "CNC-01",
-    new Date().toISOString().slice(0, 10),
-    "Shift A (06:00–14:00)",
-    "62.4",
-    "1.8",
-    "",
-    "3200",
-    "4150",
-    "Normal operation during morning check",
-  ];
-  const csv = `${headers.join(",")}\n${sampleRow.join(",")}\n`;
+  const csv = `${headers.join(",")}\n`;
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -119,6 +108,8 @@ export function DailyInspectionsPage() {
     confirmInspectionUpload,
     isApiConfigured,
   } = useData();
+
+  const [activeTab, setActiveTab] = useState("form");
 
   // Form state
   const [machineId, setMachineId] = useState(machines[0]?.id ?? "");
@@ -342,7 +333,7 @@ export function DailyInspectionsPage() {
         </Button>
       </div>
 
-      <Tabs defaultValue="form" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList>
           <TabsTrigger value="form">Daily Check Form</TabsTrigger>
           <TabsTrigger value="upload">Excel / CSV Upload</TabsTrigger>
@@ -800,9 +791,21 @@ export function DailyInspectionsPage() {
                       <tr>
                         <td
                           colSpan={5}
-                          className="px-5 py-10 text-center text-sm text-[#71717A]"
+                          className="px-5 py-12 text-center text-sm text-[#71717A]"
                         >
-                          No inspection records returned by the backend yet.
+                          <div className="flex flex-col items-center gap-3">
+                            <p className="text-[#A1A1AA]">
+                              No inspections submitted yet.
+                            </p>
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => setActiveTab("form")}
+                            >
+                              <ClipboardCheck className="h-4 w-4" />
+                              Start first inspection
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ) : (

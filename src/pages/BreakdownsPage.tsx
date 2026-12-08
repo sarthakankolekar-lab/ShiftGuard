@@ -320,9 +320,25 @@ export function BreakdownsPage() {
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-10 text-center text-sm text-[#71717A]"
+                      className="px-5 py-12 text-center text-sm text-[#71717A]"
                     >
-                      No breakdown reports found.
+                      {breakdowns.length === 0 ? (
+                        <div className="flex flex-col items-center gap-3">
+                          <p className="text-[#A1A1AA]">No breakdowns recorded yet.</p>
+                          {canReport && machines.length > 0 && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => setReportOpen(true)}
+                            >
+                              <Plus className="h-4 w-4" />
+                              Report a breakdown
+                            </Button>
+                          )}
+                        </div>
+                      ) : (
+                        "No breakdown reports match your filter."
+                      )}
                     </td>
                   </tr>
                 ) : (

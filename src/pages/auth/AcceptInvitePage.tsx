@@ -83,6 +83,7 @@ export function AcceptInvitePage() {
     try {
       await acceptInvitationAndSignIn(
         token.trim().toUpperCase(),
+        verifiedInvite.email,
         fullName.trim() || verifiedInvite.name,
         password
       );

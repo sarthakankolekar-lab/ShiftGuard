@@ -302,9 +302,25 @@ export function MachinesPage() {
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-5 py-10 text-center text-sm text-[#71717A]"
+                      className="px-5 py-12 text-center text-sm text-[#71717A]"
                     >
-                      No machines match your current filter.
+                      {machines.length === 0 ? (
+                        <div className="flex flex-col items-center gap-3">
+                          <p className="text-[#A1A1AA]">No machines added yet.</p>
+                          {isSupervisor && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => setAddOpen(true)}
+                            >
+                              <Plus className="h-4 w-4" />
+                              Add your first machine
+                            </Button>
+                          )}
+                        </div>
+                      ) : (
+                        "No machines match your current filter."
+                      )}
                     </td>
                   </tr>
                 ) : (

@@ -30,10 +30,10 @@ import type {
 } from "@/types";
 
 const DEFAULT_SETTINGS: FactorySettings = {
-  factoryName: "Factory Workspace",
-  factoryCode: "PLANT-01",
+  factoryName: "",
+  factoryCode: "ShiftGuard",
   location: "",
-  timezone: "Asia/Kolkata (IST)",
+  timezone: "",
   repeatFaultThreshold: 3,
   repeatFaultWindowDays: 30,
   shiftASchedule: "06:00 – 14:00",
@@ -171,8 +171,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
     setLoadError(null);
 
-    const isSupervisorOrMain =
-      user.role === "supervisor" || user.role === "main_employee";
+    const isMainEmployee = user.role === "main_employee";
 
     const results = await Promise.allSettled([
       api.getMachines(),
@@ -184,8 +183,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       api.getHandovers(),
       api.getSettings(),
       api.getActivities(),
-      isSupervisorOrMain ? api.getTeamMembers() : Promise.resolve([] as UserProfile[]),
-      isSupervisorOrMain ? api.getInvitations() : Promise.resolve([] as TeamInvitation[]),
+      isMainEmployee ? api.getTeamMembers() : Promise.resolve([] as UserProfile[]),
+      isMainEmployee ? api.getInvitations() : Promise.resolve([] as TeamInvitation[]),
     ]);
 
     const [

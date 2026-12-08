@@ -130,7 +130,7 @@ export function App() {
               <Route
                 path="team"
                 element={
-                  <RequireAuth allowedRoles={["main_employee", "supervisor"]}>
+                  <RequireAuth allowedRoles={["main_employee"]}>
                     <TeamPage />
                   </RequireAuth>
                 }

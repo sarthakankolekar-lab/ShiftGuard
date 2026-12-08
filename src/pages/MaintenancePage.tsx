@@ -317,9 +317,27 @@ export function MaintenancePage() {
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-10 text-center text-sm text-[#71717A]"
+                      className="px-5 py-12 text-center text-sm text-[#71717A]"
                     >
-                      No repair tasks match your filter.
+                      {tasks.length === 0 ? (
+                        <div className="flex flex-col items-center gap-3">
+                          <p className="text-[#A1A1AA]">
+                            No maintenance tasks assigned yet.
+                          </p>
+                          {isSupervisor && machines.length > 0 && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => setCreateOpen(true)}
+                            >
+                              <Plus className="h-4 w-4" />
+                              Assign first task
+                            </Button>
+                          )}
+                        </div>
+                      ) : (
+                        "No repair tasks match your filter."
+                      )}
                     </td>
                   </tr>
                 ) : (

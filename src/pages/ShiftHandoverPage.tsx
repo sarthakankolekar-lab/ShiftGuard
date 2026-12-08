@@ -226,6 +226,23 @@ export function ShiftHandoverPage() {
       </div>
 
       {/* Handover Cards */}
+      {handovers.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+            <p className="text-sm text-[#A1A1AA]">
+              No shift handovers recorded yet.
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setNewOpen(true)}
+            >
+              <Plus className="h-4 w-4" />
+              Add Shift Update
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
       <AnimatedContent
         trigger="mount"
         distance={22}
@@ -333,6 +350,7 @@ export function ShiftHandoverPage() {
           );
         })}
       </AnimatedContent>
+      )}
     </div>
   );
 }

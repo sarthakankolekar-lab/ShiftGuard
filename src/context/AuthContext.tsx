@@ -1,20 +1,50 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import {
-  api,
-  getStoredAuthToken,
-  isApiConfigured,
-  setStoredAuthToken,
-} from "@/services/api";
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+} from "firebase/auth";
+import { auth, isFirebaseAuthConfigured } from "@/services/firebaseAuth";
+import { api, isApiConfigured } from "@/services/api";
 import type { UserProfile } from "@/types";
+
+function mapFirebaseAuthError(err: unknown): string {
+  const code =
+    typeof err === "object" && err !== null && "code" in err
+      ? String((err as { code: unknown }).code)
+      : "";
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+      return "Invalid email or password.";
+    case "auth/email-already-in-use":
+      return "An account with this email already exists in Firebase Authentication.";
+    case "auth/weak-password":
+      return "Password is too weak. Use at least 8 characters.";
+    case "auth/too-many-requests":
+      return "Too many failed attempts. Please wait and try again.";
+    case "auth/network-request-failed":
+      return "Network error while contacting Firebase Authentication.";
+    case "auth/user-disabled":
+      return "This account has been disabled.";
+    default:
+      return err instanceof Error ? err.message : "Authentication error.";
+  }
+}
 
 interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
   authError: string | null;
+  isFirebaseAuthConfigured: boolean;
   isApiConfigured: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   acceptInvitationAndSignIn: (
     token: string,
+    email: string,
     name: string,
     password: string
   ) => Promise<void>;
@@ -30,43 +60,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isApiConfigured) {
+    if (!isFirebaseAuthConfigured || !auth) {
       setLoading(false);
       return;
     }
 
-    const token = getStoredAuthToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
 
-    let active = true;
-    api
-      .me()
-      .then((profile) => {
-        if (!active) return;
+      if (!isApiConfigured) {
+        setUser(null);
+        setAuthError(
+          "Firebase login succeeded, but Server 1 (VITE_API_BASE_URL) is not configured to verify your role."
+        );
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const idToken = await fbUser.getIdToken();
+        const profile = await api.me(idToken);
         if (profile.status === "active") {
           setUser(profile);
           setAuthError(null);
         } else {
-          setStoredAuthToken(null);
+          await firebaseSignOut(auth!);
           setUser(null);
-          setAuthError("Your account is disabled or pending activation.");
+          setAuthError("Your employee account is disabled or pending activation.");
         }
-      })
-      .catch(() => {
-        if (!active) return;
-        setStoredAuthToken(null);
+      } catch (err) {
+        await firebaseSignOut(auth!);
         setUser(null);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+        setAuthError(
+          err instanceof Error
+            ? err.message
+            : "Unable to verify employee profile with Server 1."
+        );
+      } finally {
+        setLoading(false);
+      }
+    });
 
-    return () => {
-      active = false;
-    };
+    return () => unsubscribe();
   }, []);
 
   const signIn = async (email: string, password: string) => {
@@ -74,38 +113,71 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!trimmedEmail || !password) {
       throw new Error("Please enter both email and password.");
     }
-    setAuthError(null);
-    const res = await api.login(trimmedEmail, password);
-    if (res.user.status !== "active") {
-      throw new Error("This account is disabled or awaiting activation.");
+    if (!isFirebaseAuthConfigured || !auth) {
+      throw new Error(
+        "Firebase Authentication (VITE_FIREBASE_*) is not configured."
+      );
     }
-    setStoredAuthToken(res.accessToken);
-    setUser(res.user);
+    if (!isApiConfigured) {
+      throw new Error(
+        "Server 1 API (VITE_API_BASE_URL) is not configured to verify employee roles."
+      );
+    }
+
+    setAuthError(null);
+    try {
+      const cred = await signInWithEmailAndPassword(auth, trimmedEmail, password);
+      const idToken = await cred.user.getIdToken();
+      const profile = await api.me(idToken);
+      if (profile.status !== "active") {
+        await firebaseSignOut(auth);
+        throw new Error("This account is disabled or awaiting activation.");
+      }
+      setUser(profile);
+    } catch (err) {
+      if (auth.currentUser) {
+        await firebaseSignOut(auth);
+      }
+      throw new Error(mapFirebaseAuthError(err));
+    }
   };
 
   const acceptInvitationAndSignIn = async (
     token: string,
+    email: string,
     name: string,
     password: string
   ) => {
+    if (!isFirebaseAuthConfigured || !auth) {
+      throw new Error("Firebase Authentication is not configured.");
+    }
+    if (!isApiConfigured) {
+      throw new Error("Server 1 API (VITE_API_BASE_URL) is not configured.");
+    }
+
     setAuthError(null);
-    const res = await api.acceptInvitation({ token, name, password });
-    setStoredAuthToken(res.accessToken);
-    setUser(res.user);
+    let createdUser = false;
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      createdUser = true;
+      const idToken = await cred.user.getIdToken();
+      const profile = await api.acceptInvitation({ token, name }, idToken);
+      setUser(profile);
+    } catch (err) {
+      if (createdUser && auth.currentUser) {
+        // Avoid leaving an unlinked Firebase session if Server 1 rejects the invite
+        await firebaseSignOut(auth);
+      }
+      throw new Error(mapFirebaseAuthError(err));
+    }
   };
 
   const signOut = async () => {
     setAuthError(null);
-    try {
-      if (isApiConfigured) {
-        await api.logout();
-      }
-    } catch {
-      // Clear local session regardless of network failure
-    } finally {
-      setStoredAuthToken(null);
-      setUser(null);
+    if (auth) {
+      await firebaseSignOut(auth);
     }
+    setUser(null);
   };
 
   const requestPasswordReset = async (email: string) => {
@@ -113,7 +185,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!trimmed) {
       throw new Error("Please enter your work email address.");
     }
-    await api.requestPasswordReset(trimmed);
+    if (!isFirebaseAuthConfigured || !auth) {
+      throw new Error("Firebase Authentication is not configured.");
+    }
+    try {
+      await sendPasswordResetEmail(auth, trimmed);
+    } catch (err) {
+      throw new Error(mapFirebaseAuthError(err));
+    }
   };
 
   return (
@@ -122,6 +201,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         loading,
         authError,
+        isFirebaseAuthConfigured,
         isApiConfigured,
         signIn,
         acceptInvitationAndSignIn,

@@ -155,7 +155,7 @@ export function AppSidebar() {
       label: "Team",
       to: "/team",
       icon: Users,
-      roles: ["main_employee", "supervisor"],
+      roles: ["main_employee"],
     },
     {
       label: "Settings",
