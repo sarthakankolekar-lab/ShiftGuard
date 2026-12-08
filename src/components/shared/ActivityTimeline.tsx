@@ -1,17 +1,33 @@
 import { formatRelativeTime } from "@/lib/utils";
 import type { ActivityEvent } from "@/types";
-import { Activity, AlertTriangle, CheckCircle2, ClipboardList, Cpu, UserPlus } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  ClipboardList,
+  Cpu,
+  Settings,
+  Sparkles,
+  UserPlus,
+} from "lucide-react";
 
-const ICONS = {
+const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   breakdown: AlertTriangle,
   maintenance: ClipboardList,
   handover: CheckCircle2,
+  handover_submitted: CheckCircle2,
+  handover_updated: CheckCircle2,
   machine: Cpu,
   team: UserPlus,
+  member_status_updated: UserPlus,
+  invitation_created: UserPlus,
+  invitation_revoked: UserPlus,
   inspection: Activity,
+  settings_updated: Settings,
+  predictive: Sparkles,
 };
 
-const TONE_DOTS = {
+const TONE_DOTS: Record<string, string> = {
   critical: "bg-[#EF4444] ring-[#EF4444]/20",
   warning: "bg-[#F59E0B] ring-[#F59E0B]/20",
   success: "bg-[#22C55E] ring-[#22C55E]/20",
@@ -30,8 +46,8 @@ export function ActivityTimeline({ events }: { events: ActivityEvent[] }) {
   return (
     <div className="relative space-y-5 pl-6 before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-px before:bg-white/[0.09]">
       {events.map((event) => {
-        const Icon = ICONS[event.type];
-        const dotClass = TONE_DOTS[event.severity ?? "info"];
+        const Icon = ICONS[event.type] ?? Activity;
+        const dotClass = TONE_DOTS[event.severity ?? "info"] ?? TONE_DOTS.info;
         return (
           <div key={event.id} className="relative">
             <span
