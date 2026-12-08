@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.api.dependencies import get_current_employee, require_permission
 from app.core.permissions import Role, normalize_role
@@ -81,7 +81,12 @@ def list_invitations(
     db: Session = Depends(get_db),
 ):
     now = datetime.now(timezone.utc)
-    invitations = db.query(Invitation).order_by(Invitation.created_at.desc()).all()
+    invitations = (
+        db.query(Invitation)
+        .options(joinedload(Invitation.invited_by))
+        .order_by(Invitation.created_at.desc())
+        .all()
+    )
     changed = False
     for inv in invitations:
         exp = inv.expires_at

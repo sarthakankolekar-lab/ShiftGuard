@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.dependencies import require_permission
 from app.db.database import get_db
@@ -19,7 +19,16 @@ def list_handovers(
     _: Employee = Depends(require_permission("handovers:read")),
     db: Session = Depends(get_db),
 ):
-    rows = db.query(ShiftHandover).order_by(ShiftHandover.submitted_at.desc()).all()
+    rows = (
+        db.query(ShiftHandover)
+        .options(
+            joinedload(ShiftHandover.submitted_by),
+            joinedload(ShiftHandover.acknowledged_by),
+            selectinload(ShiftHandover.items),
+        )
+        .order_by(ShiftHandover.submitted_at.desc())
+        .all()
+    )
     return [serialize_handover(h) for h in rows]
 
 

@@ -1,13 +1,14 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import require_permission
 from app.db.database import get_db
-from app.db.models import Employee, Machine
+from app.db.models import Breakdown, Employee, Machine
 from app.schemas.schemas import MachineCreate, MachineOut, MachinePatch
 from app.services.serializers import log_activity, serialize_machine
 
@@ -26,7 +27,23 @@ def list_machines(
     if status_filter:
         q = q.filter(Machine.status == status_filter)
     rows = q.order_by(Machine.code.asc()).offset(offset).limit(limit).all()
-    return [serialize_machine(m, db) for m in rows]
+    if not rows:
+        return []
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+    machine_ids = [m.id for m in rows]
+    agg_rows = (
+        db.query(
+            Breakdown.machine_id,
+            func.count(Breakdown.id),
+            func.coalesce(func.sum(Breakdown.downtime_minutes), 0),
+        )
+        .filter(Breakdown.machine_id.in_(machine_ids), Breakdown.reported_at >= cutoff)
+        .group_by(Breakdown.machine_id)
+        .all()
+    )
+    stats_map = {mid: (int(cnt), int(mins)) for mid, cnt, mins in agg_rows}
+    return [serialize_machine(m, db, stats_map.get(m.id, (0, 0))) for m in rows]
 
 
 @router.post("", response_model=MachineOut, status_code=status.HTTP_201_CREATED)

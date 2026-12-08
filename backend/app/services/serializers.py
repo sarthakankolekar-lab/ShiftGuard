@@ -54,15 +54,22 @@ def serialize_invitation(inv: Invitation, raw_token: Optional[str] = None) -> di
     }
 
 
-def serialize_machine(m: Machine, db: Session) -> dict:
-    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
-    recent_breakdowns = (
-        db.query(Breakdown)
-        .filter(Breakdown.machine_id == m.id, Breakdown.reported_at >= cutoff)
-        .all()
-    )
-    total_bd = len(recent_breakdowns)
-    total_mins = sum(b.downtime_minutes for b in recent_breakdowns)
+def serialize_machine(
+    m: Machine,
+    db: Session,
+    stats_30d: Optional[tuple[int, int]] = None,
+) -> dict:
+    if stats_30d is not None:
+        total_bd, total_mins = stats_30d
+    else:
+        cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+        recent_breakdowns = (
+            db.query(Breakdown)
+            .filter(Breakdown.machine_id == m.id, Breakdown.reported_at >= cutoff)
+            .all()
+        )
+        total_bd = len(recent_breakdowns)
+        total_mins = sum(b.downtime_minutes for b in recent_breakdowns)
     total_period_mins = 30 * 24 * 60
     uptime = max(0.0, round(100.0 * (1.0 - (total_mins / total_period_mins)), 1))
 

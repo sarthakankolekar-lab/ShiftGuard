@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api, isApiConfigured } from "@/services/api";
 import { useAuth } from "@/context/AuthContext";
 import type {
@@ -165,67 +165,109 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [activities, setActivities] = useState<ActivityEvent[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const inFlightRefreshRef = useRef<Promise<void> | null>(null);
 
   const refreshAll = useCallback(async () => {
     if (!user || !isApiConfigured) return;
-    setLoading(true);
-    setLoadError(null);
-
-    const isMainEmployee = user.role === "main_employee";
-
-    const results = await Promise.allSettled([
-      api.getMachines(),
-      api.getBreakdowns(),
-      api.getMaintenanceTasks(),
-      api.getInspections(),
-      api.getPredictiveOverview(),
-      api.getPredictiveReports(),
-      api.getHandovers(),
-      api.getSettings(),
-      api.getActivities(),
-      isMainEmployee ? api.getTeamMembers() : Promise.resolve([] as UserProfile[]),
-      isMainEmployee ? api.getInvitations() : Promise.resolve([] as TeamInvitation[]),
-    ]);
-
-    const [
-      machinesRes,
-      breakdownsRes,
-      tasksRes,
-      inspectionsRes,
-      predOverviewRes,
-      predReportsRes,
-      handoversRes,
-      settingsRes,
-      activitiesRes,
-      teamRes,
-      invitesRes,
-    ] = results;
-
-    if (machinesRes.status === "fulfilled") setMachines(machinesRes.value);
-    if (breakdownsRes.status === "fulfilled") setBreakdowns(breakdownsRes.value);
-    if (tasksRes.status === "fulfilled") setTasks(tasksRes.value);
-    if (inspectionsRes.status === "fulfilled") setInspections(inspectionsRes.value);
-    if (predOverviewRes.status === "fulfilled")
-      setPredictiveOverview(predOverviewRes.value);
-    if (predReportsRes.status === "fulfilled")
-      setPredictiveReports(predReportsRes.value);
-    if (handoversRes.status === "fulfilled") setHandovers(handoversRes.value);
-    if (settingsRes.status === "fulfilled") setSettings(settingsRes.value);
-    if (activitiesRes.status === "fulfilled") setActivities(activitiesRes.value);
-    if (teamRes.status === "fulfilled") setUsers(teamRes.value);
-    if (invitesRes.status === "fulfilled") setInvitations(invitesRes.value);
-
-    const failed = results.filter((r) => r.status === "rejected");
-    if (failed.length === results.length) {
-      const firstErr = failed[0] as PromiseRejectedResult;
-      setLoadError(
-        firstErr.reason instanceof Error
-          ? firstErr.reason.message
-          : "Unable to connect to the ShiftGuard backend."
-      );
+    if (inFlightRefreshRef.current) {
+      return inFlightRefreshRef.current;
     }
 
-    setLoading(false);
+    const run = async () => {
+      setLoading(true);
+      setLoadError(null);
+
+      const isMainEmployee = user.role === "main_employee";
+      const canViewMaintenance = user.role !== "operator";
+      const canViewPredictive = user.role !== "operator";
+
+      // Wave 1: Critical dashboard, operational, and team data (fast; unblocks UI immediately)
+      const wave1 = await Promise.allSettled([
+        api.getMachines(),
+        api.getBreakdowns(),
+        canViewMaintenance
+          ? api.getMaintenanceTasks()
+          : Promise.resolve([] as MaintenanceTask[]),
+        api.getHandovers(),
+        api.getSettings(),
+        api.getActivities(),
+        isMainEmployee
+          ? api.getTeamMembers()
+          : Promise.resolve([] as UserProfile[]),
+        isMainEmployee
+          ? api.getInvitations()
+          : Promise.resolve([] as TeamInvitation[]),
+      ]);
+
+      const [
+        machinesRes,
+        breakdownsRes,
+        tasksRes,
+        handoversRes,
+        settingsRes,
+        activitiesRes,
+        teamRes,
+        invitesRes,
+      ] = wave1;
+
+      if (machinesRes.status === "fulfilled") setMachines(machinesRes.value);
+      if (breakdownsRes.status === "fulfilled") setBreakdowns(breakdownsRes.value);
+      if (tasksRes.status === "fulfilled") setTasks(tasksRes.value);
+      if (handoversRes.status === "fulfilled") setHandovers(handoversRes.value);
+      if (settingsRes.status === "fulfilled") setSettings(settingsRes.value);
+      if (activitiesRes.status === "fulfilled") setActivities(activitiesRes.value);
+      if (teamRes.status === "fulfilled") setUsers(teamRes.value);
+      if (invitesRes.status === "fulfilled") setInvitations(invitesRes.value);
+
+      const failedWave1 = wave1.filter((r) => r.status === "rejected");
+      if (failedWave1.length === wave1.length) {
+        const firstErr = failedWave1[0] as PromiseRejectedResult;
+        setLoadError(
+          firstErr.reason instanceof Error
+            ? firstErr.reason.message
+            : "Unable to connect to the ShiftGuard backend."
+        );
+      }
+
+      setLoading(false);
+
+      // Wave 2: Inspections & Predictive Intelligence (non-blocking background load)
+      const wave2 = await Promise.allSettled([
+        api.getInspections(),
+        canViewPredictive
+          ? api.getPredictiveOverview()
+          : Promise.resolve([] as MachineHealthSummary[]),
+        canViewPredictive
+          ? api.getPredictiveReports()
+          : Promise.resolve([] as PredictiveReport[]),
+      ]);
+
+      const [inspectionsRes, predOverviewRes, predReportsRes] = wave2;
+      if (inspectionsRes.status === "fulfilled") setInspections(inspectionsRes.value);
+      if (predOverviewRes.status === "fulfilled")
+        setPredictiveOverview(predOverviewRes.value);
+      if (predReportsRes.status === "fulfilled")
+        setPredictiveReports(predReportsRes.value);
+    };
+
+    const promise = run().finally(() => {
+      inFlightRefreshRef.current = null;
+    });
+    inFlightRefreshRef.current = promise;
+    return promise;
+  }, [user]);
+
+  const refreshPredictiveAndActivities = useCallback(async () => {
+    if (!user || !isApiConfigured) return;
+    const canViewPredictive = user.role !== "operator";
+    const [ovRes, actRes] = await Promise.allSettled([
+      canViewPredictive
+        ? api.getPredictiveOverview()
+        : Promise.resolve([] as MachineHealthSummary[]),
+      api.getActivities(),
+    ]);
+    if (ovRes.status === "fulfilled") setPredictiveOverview(ovRes.value);
+    if (actRes.status === "fulfilled") setActivities(actRes.value);
   }, [user]);
 
   useEffect(() => {
@@ -337,7 +379,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   ) => {
     const created = await api.submitInspection(payload);
     setInspections((prev) => [created, ...prev]);
-    void refreshAll();
+    void refreshPredictiveAndActivities();
     return created;
   };
 
@@ -351,7 +393,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     async (uploadId, rows) => {
       const res = await api.confirmInspectionUpload(uploadId, rows);
       setInspections((prev) => [...res.inspections, ...prev]);
-      void refreshAll();
+      void refreshPredictiveAndActivities();
       return res.insertedCount;
     };
 

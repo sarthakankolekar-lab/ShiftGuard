@@ -31,6 +31,7 @@ export function TeamPage() {
   const {
     users,
     invitations,
+    loading,
     createInvitation,
     revokeInvitation,
     updateUserStatus,
@@ -223,7 +224,15 @@ export function TeamPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
-                {users.length === 0 ? (
+                {loading && users.length === 0 ? (
+                  [0, 1, 2].map((idx) => (
+                    <tr key={idx} aria-busy="true">
+                      <td colSpan={5} className="px-5 py-3.5">
+                        <div className="h-5 w-full animate-pulse rounded bg-[#F1F5F9]" />
+                      </td>
+                    </tr>
+                  ))
+                ) : users.length === 0 ? (
                   <tr>
                     <td
                       colSpan={5}

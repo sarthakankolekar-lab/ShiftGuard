@@ -41,7 +41,7 @@ const INTERACTIVE_ROW_CLASS =
 
 export function OverviewPage() {
   const { user } = useAuth();
-  const { machines, breakdowns, tasks, handovers, activities, settings } = useData();
+  const { machines, breakdowns, tasks, handovers, activities, settings, loading } = useData();
   const navigate = useNavigate();
 
   const stats = useMemo(() => {
@@ -69,6 +69,25 @@ export function OverviewPage() {
   }, [machines, breakdowns, tasks, user?.uid]);
 
   if (!user) return null;
+
+  if (loading && machines.length === 0 && breakdowns.length === 0) {
+    return (
+      <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((idx) => (
+            <div
+              key={idx}
+              className="h-28 animate-pulse rounded-xl border border-[#E2E8F0] bg-white p-5"
+            />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="h-72 animate-pulse rounded-xl border border-[#E2E8F0] bg-white lg:col-span-2" />
+          <div className="h-72 animate-pulse rounded-xl border border-[#E2E8F0] bg-white" />
+        </div>
+      </div>
+    );
+  }
 
   // OPERATOR DASHBOARD
   if (user.role === "operator") {

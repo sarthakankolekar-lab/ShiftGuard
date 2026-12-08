@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.dependencies import require_permission
 from app.core.config import get_settings
@@ -38,7 +38,12 @@ def list_inspections(
     actor: Employee = Depends(require_permission("inspections:read")),
     db: Session = Depends(get_db),
 ):
-    q = db.query(DailyInspection)
+    q = db.query(DailyInspection).options(
+        joinedload(DailyInspection.machine),
+        joinedload(DailyInspection.inspector),
+        joinedload(DailyInspection.readings),
+        selectinload(DailyInspection.checklist_items),
+    )
     if normalize_role(actor.role) == Role.OPERATOR:
         q = q.filter(DailyInspection.inspector_id == actor.id)
     if machine_id:

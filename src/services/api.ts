@@ -32,7 +32,8 @@ export class ApiError extends Error {
 async function request<T>(
   path: string,
   options: RequestInit = {},
-  overrideBearerToken?: string
+  overrideBearerToken?: string,
+  timeoutMs = 25000
 ): Promise<T> {
   if (!isApiConfigured) {
     throw new ApiError(
@@ -50,17 +51,29 @@ async function request<T>(
     ...((options.headers as Record<string, string>) ?? {}),
   };
 
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers,
+      signal: options.signal ?? controller.signal,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiError(
+        "Request timed out. The server may be waking up — please retry.",
+        408
+      );
+    }
     throw new ApiError(
       "Unable to reach Render Server 1. Verify VITE_API_BASE_URL and server status.",
       0
     );
+  } finally {
+    window.clearTimeout(timer);
   }
 
   if (!res.ok) {
@@ -182,10 +195,15 @@ export const api = {
   uploadInspectionFile: (file: File) => {
     const fd = new FormData();
     fd.append("file", file);
-    return request<InspectionUploadPreview>("/api/inspections/upload", {
-      method: "POST",
-      body: fd,
-    });
+    return request<InspectionUploadPreview>(
+      "/api/inspections/upload",
+      {
+        method: "POST",
+        body: fd,
+      },
+      undefined,
+      45000
+    );
   },
   confirmInspectionUpload: (uploadId: string, rows: InspectionUploadRow[]) =>
     request<{ insertedCount: number; inspections: DailyInspection[] }>(
@@ -206,10 +224,15 @@ export const api = {
   getPredictiveReports: () =>
     request<PredictiveReport[]>("/api/predictive/reports"),
   generatePredictiveReport: (machineId: string) =>
-    request<PredictiveReport>("/api/predictive/reports/generate", {
-      method: "POST",
-      body: JSON.stringify({ machineId }),
-    }),
+    request<PredictiveReport>(
+      "/api/predictive/reports/generate",
+      {
+        method: "POST",
+        body: JSON.stringify({ machineId }),
+      },
+      undefined,
+      45000
+    ),
 
   // --- Shift Handovers ---
   getHandovers: () => request<ShiftHandover[]>("/api/handovers"),

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.api.dependencies import require_permission
 from app.core.config import get_settings
@@ -28,7 +28,11 @@ def list_breakdowns(
     _: Employee = Depends(require_permission("breakdowns:read")),
     db: Session = Depends(get_db),
 ):
-    q = db.query(Breakdown)
+    q = db.query(Breakdown).options(
+        joinedload(Breakdown.machine),
+        joinedload(Breakdown.reported_by),
+        joinedload(Breakdown.assigned_technician),
+    )
     if status_filter:
         q = q.filter(Breakdown.status == status_filter)
     if machine_id:

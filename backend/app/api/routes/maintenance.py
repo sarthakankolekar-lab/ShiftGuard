@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.dependencies import require_permission
 from app.core.permissions import Role, normalize_role
@@ -28,7 +28,12 @@ def list_tasks(
     actor: Employee = Depends(require_permission("maintenance:read")),
     db: Session = Depends(get_db),
 ):
-    q = db.query(MaintenanceTask)
+    q = db.query(MaintenanceTask).options(
+        joinedload(MaintenanceTask.machine),
+        joinedload(MaintenanceTask.assigned_to),
+        joinedload(MaintenanceTask.created_by),
+        selectinload(MaintenanceTask.notes).joinedload(MaintenanceNote.author),
+    )
     if normalize_role(actor.role) == Role.TECHNICIAN:
         q = q.filter(MaintenanceTask.assigned_to_id == actor.id)
     if status_filter:

@@ -62,6 +62,11 @@ class FirebaseTokenVerificationError(Exception):
     """Raised when Firebase ID token cannot be verified or Firebase Admin is unconfigured."""
 
 
+_REVOCATION_CACHE_TTL_SECONDS = 45.0
+_revocation_cache: Dict[str, float] = {}
+_revocation_lock = Lock()
+
+
 def verify_firebase_id_token(id_token: str) -> Dict[str, Any]:
     """Verify a Firebase ID token and return decoded claims (uid, email, etc.)."""
     if not id_token:
@@ -72,10 +77,23 @@ def verify_firebase_id_token(id_token: str) -> Dict[str, Any]:
             "Firebase Admin SDK is not configured on Server 1."
         )
 
+    token_digest = hashlib.sha256(id_token.encode("utf-8")).hexdigest()
+    now = time.monotonic()
+    with _revocation_lock:
+        cached_until = _revocation_cache.get(token_digest, 0.0)
+        needs_revocation_check = now >= cached_until
+
     try:
-        decoded = fb_auth.verify_id_token(id_token, check_revoked=True)
+        decoded = fb_auth.verify_id_token(id_token, check_revoked=needs_revocation_check)
+        if needs_revocation_check:
+            with _revocation_lock:
+                if len(_revocation_cache) > 512:
+                    _revocation_cache.clear()
+                _revocation_cache[token_digest] = now + _REVOCATION_CACHE_TTL_SECONDS
         return decoded
     except Exception as exc:
+        with _revocation_lock:
+            _revocation_cache.pop(token_digest, None)
         logger.warning(
             "Firebase ID token verification failed (%s); rejecting request.",
             type(exc).__name__,

@@ -21,6 +21,7 @@ async def _call_server2(
     method: str,
     path: str,
     json_payload: Dict[str, Any] | None = None,
+    timeout_seconds: float = 20.0,
 ) -> Any:
     settings = get_settings()
     base = settings.PREDICTION_API_URL.strip().rstrip("/")
@@ -34,7 +35,7 @@ async def _call_server2(
         headers["X-Prediction-Secret"] = settings.PREDICTION_API_SECRET
 
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
+        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
             resp = await client.request(
                 method,
                 f"{base}{path}",
@@ -67,4 +68,9 @@ async def request_machine_prediction_report(payload: Dict[str, Any]) -> Dict[str
 
 
 async def request_overview_analysis(payload: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    return await _call_server2("POST", "/predict/overview", json_payload={"machines": payload})
+    return await _call_server2(
+        "POST",
+        "/predict/overview",
+        json_payload={"machines": payload},
+        timeout_seconds=8.0,
+    )

@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.dependencies import require_permission
 from app.db.database import get_db
@@ -80,54 +80,63 @@ async def get_predictive_overview(
         return []
 
     cutoff_30d = datetime.now(timezone.utc) - timedelta(days=30)
+    machine_ids = [m.id for m in machines]
+
+    # Batch-load inspections and recent breakdowns across all machines (avoids 6*N queries)
+    all_inspections = (
+        db.query(DailyInspection)
+        .options(
+            joinedload(DailyInspection.inspector),
+            joinedload(DailyInspection.readings),
+            selectinload(DailyInspection.checklist_items),
+        )
+        .filter(DailyInspection.machine_id.in_(machine_ids))
+        .order_by(DailyInspection.inspection_date.asc(), DailyInspection.created_at.asc())
+        .all()
+    )
+    inspections_by_machine: Dict[uuid.UUID, List[DailyInspection]] = {mid: [] for mid in machine_ids}
+    for ins in all_inspections:
+        inspections_by_machine[ins.machine_id].append(ins)
+
+    recent_breakdowns_all = (
+        db.query(Breakdown)
+        .filter(Breakdown.machine_id.in_(machine_ids), Breakdown.reported_at >= cutoff_30d)
+        .order_by(Breakdown.reported_at.asc())
+        .all()
+    )
+    bd_recent_by_machine: Dict[uuid.UUID, List[Breakdown]] = {mid: [] for mid in machine_ids}
+    for b in recent_breakdowns_all:
+        bd_recent_by_machine[b.machine_id].append(b)
+
+    repeated_all = (
+        db.query(Breakdown.machine_id)
+        .filter(Breakdown.machine_id.in_(machine_ids), Breakdown.is_repeated_fault.is_(True))
+        .all()
+    )
+    repeated_count_by_machine: Dict[uuid.UUID, int] = {}
+    for (mid,) in repeated_all:
+        repeated_count_by_machine[mid] = repeated_count_by_machine.get(mid, 0) + 1
+
     server2_machines: List[Dict[str, Any]] = []
     fallback_summaries: List[Dict[str, Any]] = []
 
     for m in machines:
-        inspections_desc = (
-            db.query(DailyInspection)
-            .filter(DailyInspection.machine_id == m.id)
-            .order_by(DailyInspection.inspection_date.desc(), DailyInspection.created_at.desc())
-            .limit(60)
-            .all()
-        )
-        inspections_asc = list(reversed(inspections_desc))
-        inspections_count = (
-            db.query(DailyInspection)
-            .filter(DailyInspection.machine_id == m.id)
-            .count()
-        )
-        latest_ins = inspections_desc[0] if inspections_desc else None
+        inspections_asc_all = inspections_by_machine.get(m.id, [])
+        inspections_count = len(inspections_asc_all)
+        inspections_asc = inspections_asc_all[-60:]
+        latest_ins = inspections_asc[-1] if inspections_asc else None
 
-        checklist_warnings = (
-            db.query(InspectionChecklistItem)
-            .join(DailyInspection, InspectionChecklistItem.inspection_id == DailyInspection.id)
-            .filter(
-                DailyInspection.machine_id == m.id,
-                InspectionChecklistItem.status.in_(["warning", "critical"]),
-            )
-            .count()
-        )
-        checklist_criticals = (
-            db.query(InspectionChecklistItem)
-            .join(DailyInspection, InspectionChecklistItem.inspection_id == DailyInspection.id)
-            .filter(
-                DailyInspection.machine_id == m.id,
-                InspectionChecklistItem.status == "critical",
-            )
-            .count()
-        )
-        breakdowns_recent = (
-            db.query(Breakdown)
-            .filter(Breakdown.machine_id == m.id, Breakdown.reported_at >= cutoff_30d)
-            .order_by(Breakdown.reported_at.asc())
-            .all()
-        )
-        repeated_count = (
-            db.query(Breakdown)
-            .filter(Breakdown.machine_id == m.id, Breakdown.is_repeated_fault.is_(True))
-            .count()
-        )
+        checklist_warnings = 0
+        checklist_criticals = 0
+        for ins in inspections_asc_all:
+            for item in ins.checklist_items:
+                if item.status in ("warning", "critical"):
+                    checklist_warnings += 1
+                if item.status == "critical":
+                    checklist_criticals += 1
+
+        breakdowns_recent = bd_recent_by_machine.get(m.id, [])
+        repeated_count = repeated_count_by_machine.get(m.id, 0)
 
         if checklist_criticals > 0:
             fallback_risk = "critical_finding"
