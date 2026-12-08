@@ -68,6 +68,23 @@ export function OverviewPage() {
     };
   }, [machines, breakdowns, tasks, user?.uid]);
 
+  const downtimeTrend14d = useMemo(() => {
+    const buckets: { date: string; downtimeMins: number }[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      const isoDay = d.toISOString().slice(0, 10);
+      const label = d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+      });
+      const dayMins = breakdowns
+        .filter((b) => b.reportedAt.slice(0, 10) === isoDay)
+        .reduce((sum, b) => sum + b.downtimeMinutes, 0);
+      buckets.push({ date: label, downtimeMins: dayMins });
+    }
+    return buckets;
+  }, [breakdowns]);
+
   if (!user) return null;
 
   if (loading && machines.length === 0 && breakdowns.length === 0) {
@@ -424,23 +441,6 @@ export function OverviewPage() {
   const repeatMachines = machines.filter(
     (m) => m.totalBreakdowns30d >= settings.repeatFaultThreshold
   );
-
-  const downtimeTrend14d = useMemo(() => {
-    const buckets: { date: string; downtimeMins: number }[] = [];
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 86400000);
-      const isoDay = d.toISOString().slice(0, 10);
-      const label = d.toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-      });
-      const dayMins = breakdowns
-        .filter((b) => b.reportedAt.slice(0, 10) === isoDay)
-        .reduce((sum, b) => sum + b.downtimeMinutes, 0);
-      buckets.push({ date: label, downtimeMins: dayMins });
-    }
-    return buckets;
-  }, [breakdowns]);
 
   return (
     <div className="space-y-6">

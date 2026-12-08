@@ -22,9 +22,15 @@ router = APIRouter(prefix="/api", tags=["settings-analytics"])
 
 
 def _get_or_create_settings(db: Session) -> ApplicationSettings:
-    s = db.query(ApplicationSettings).filter(ApplicationSettings.id == 1).first()
+    s = (
+        db.query(ApplicationSettings)
+        .filter(ApplicationSettings.workspace_key == "default")
+        .first()
+    )
     if not s:
-        s = ApplicationSettings(id=1)
+        s = db.query(ApplicationSettings).first()
+    if not s:
+        s = ApplicationSettings(workspace_key="default")
         db.add(s)
         db.commit()
         db.refresh(s)

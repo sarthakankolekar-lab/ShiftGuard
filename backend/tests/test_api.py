@@ -614,3 +614,48 @@ def test_predictive_server2_integration_and_persistence(client, monkeypatch):
 
     s1_get_settings.cache_clear()
 
+
+def test_application_settings_uuid_get_and_put(client):
+    import uuid
+    from app.db.models import ApplicationSettings
+
+    _bootstrap_main_employee(client)
+    h = auth_header("token-main")
+
+    # 1. GET /api/settings when no record exists -> auto-creates with UUID id
+    res_create = client.get("/api/settings", headers=h)
+    assert res_create.status_code == 200, res_create.text
+    assert res_create.json()["factoryCode"] == "ShiftGuard"
+
+    with SessionLocal() as db:
+        row = db.query(ApplicationSettings).first()
+        assert row is not None
+        assert isinstance(row.id, uuid.UUID)
+        assert row.workspace_key == "default"
+
+    # 2. PUT /api/settings updates the existing UUID record
+    put_res = client.put(
+        "/api/settings",
+        headers=h,
+        json={
+            "factoryName": "Pune Plant 1",
+            "factoryCode": "PUNE-01",
+            "location": "Chakan MIDC",
+            "timezone": "Asia/Kolkata",
+            "repeatFaultThreshold": 4,
+            "repeatFaultWindowDays": 30,
+            "shiftASchedule": "06:00 – 14:00",
+            "shiftBSchedule": "14:00 – 22:00",
+            "shiftCSchedule": "22:00 – 06:00",
+            "autoFlagCriticalDowntimeMins": 45,
+        },
+    )
+    assert put_res.status_code == 200, put_res.text
+    assert put_res.json()["factoryName"] == "Pune Plant 1"
+
+    # 3. GET /api/settings with existing record returns updated values
+    res_get = client.get("/api/settings", headers=h)
+    assert res_get.status_code == 200
+    assert res_get.json()["factoryCode"] == "PUNE-01"
+    assert res_get.json()["repeatFaultThreshold"] == 4
+
